@@ -8,7 +8,7 @@
 <meta name="description" content="SOLARA, Bayıl — 32 этажа над Бакинской бухтой. Демонстрационный проект: выберите этаж, откройте планировку и загляните в комнаты.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#080d22;
@@ -24,7 +24,7 @@
   --hold:#ecc77f;
   --sold:#8f93a8;
   --serif:'Cormorant Garamond',Georgia,serif;
-  --sans:'Manrope',system-ui,-apple-system,sans-serif;
+  --sans:'Onest',system-ui,-apple-system,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,6 +43,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .nav-links{display:flex;align-items:center;gap:26px;font-size:13px}
 .nav-links a{color:var(--mute);text-decoration:none;cursor:pointer;transition:color .2s}
 .nav-links a:hover,.nav-links a.on{color:var(--cream)}
+.lang-sw{display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--mute);text-decoration:none;transition:color .2s,border-color .2s}
+.lang-sw:hover{color:var(--cream);border-color:rgba(244,238,227,.4)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.02em;transition:background .25s,color .25s,border-color .25s,transform .25s}
 .btn-line{border:1px solid rgba(227,196,141,.55);color:var(--gold)}
 .btn-line:hover{background:var(--gold);color:var(--ink)}
@@ -236,6 +238,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (max-width:820px){
   .nav{padding:16px}
   .nav-links a{display:none}
+  .nav-links a.lang-sw{display:inline-flex}
   .logo small{display:none}
   .btn{height:38px;padding:0 16px;font-size:12.5px}
   .hero{left:16px;right:16px;bottom:40px}
@@ -266,58 +269,59 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <body class="loading">
 
 <header class="nav">
-  <a class="logo" data-act="home" href="#" aria-label="SOLARA — на главную">
+  <a class="logo" data-act="home" href="#" aria-label="SOLARA — на главную" data-ta="aria-label:a.home">
     <svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="14" stroke="#e3c48d" stroke-width="1"/><path d="M7 16.5a8 8 0 0 1 16 0" stroke="#e3c48d" stroke-width="1.2"/><path d="M6 20h18M9 23h12" stroke="#e3c48d" stroke-width="1" stroke-linecap="round"/></svg>
     <span><b>SOLARA</b><small>Bayıl · Bakı</small></span>
   </a>
   <nav class="nav-links">
-    <a data-act="home" class="on" id="navTower">Башня</a>
-    <a data-act="plans" id="navPlans">Планировки</a>
-    <button class="btn btn-line" data-act="book">Записаться на показ</button>
+    <a data-act="home" class="on" id="navTower" data-t="nav.tower">Башня</a>
+    <a data-act="plans" id="navPlans" data-t="nav.plans">Планировки</a>
+    <a class="lang-sw" id="langSw" href="?lang=ru">RU</a>
+    <button class="btn btn-line" data-act="book" data-t="book">Записаться на показ</button>
   </nav>
 </header>
 
 <!-- ================= TOWER ================= -->
-<section id="scene-tower" class="scene on" aria-label="Башня SOLARA">
-  <div id="towerCam"><svg id="towerSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Вечерний вид на башню SOLARA у Бакинской бухты"></svg></div>
+<section id="scene-tower" class="scene on" aria-label="Башня SOLARA" data-ta="aria-label:a.tower">
+  <div id="towerCam"><svg id="towerSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Вечерний вид на башню SOLARA у Бакинской бухты" data-ta="aria-label:a.svg"></svg></div>
 
   <div class="hero tower-ui">
-    <div class="eyebrow">Резиденции на берегу Каспия</div>
-    <h1>Каждый этаж —<br><em>свой горизонт</em></h1>
-    <p>32 этажа над Бакинской бухтой. Выберите этаж башни, откройте планировку и загляните в каждую комнату.</p>
+    <div class="eyebrow" data-t="hero.eyebrow">Резиденции на берегу Каспия</div>
+    <h1 data-t="hero.h1">Каждый этаж —<br><em>свой горизонт</em></h1>
+    <p data-t="hero.p">32 этажа над Бакинской бухтой. Выберите этаж башни, откройте планировку и загляните в каждую комнату.</p>
     <div class="hint"><i></i><span id="hintText">Наведите на этаж и нажмите</span></div>
   </div>
 
   <div class="stats tower-ui">
-    <div><b>32</b><span>этажа</span></div>
-    <div><b>120</b><span>резиденций</span></div>
-    <div><b>IV кв. 2027</b><span>сдача</span></div>
+    <div><b>32</b><span data-t="st.floors">этажа</span></div>
+    <div><b>120</b><span data-t="st.units">резиденций</span></div>
+    <div><b data-t="st.q">IV кв. 2027</b><span data-t="st.handover">сдача</span></div>
   </div>
-  <div class="demo-note tower-ui">Демо-проект: название, цены и планировки вымышлены</div>
+  <div class="demo-note tower-ui" data-t="note">Демо-проект: название, цены и планировки вымышлены</div>
 
-  <div class="rail tower-ui" id="rail" aria-label="Выбор этажа"></div>
+  <div class="rail tower-ui" id="rail" aria-label="Выбор этажа" data-ta="aria-label:a.rail"></div>
 </section>
 
 <div class="fcard" id="fcard" aria-live="polite"></div>
 
 <!-- ================= PLAN ================= -->
-<section id="scene-plan" class="scene" aria-label="Планировка резиденции">
+<section id="scene-plan" class="scene" aria-label="Планировка резиденции" data-ta="aria-label:a.plan">
   <div id="planArea"></div>
   <div id="planCam">
     <div id="pv"><div id="iso"><div id="plan"></div></div></div>
     <div id="pins"></div>
   </div>
-  <button class="btn btn-ghost back" data-act="toTower">← К башне</button>
-  <div class="plan-hint"><i></i>Нажмите на комнату, чтобы заглянуть внутрь</div>
+  <button class="btn btn-ghost back" data-act="toTower" data-t="back.tower">← К башне</button>
+  <div class="plan-hint"><i></i><span data-t="plan.hint">Нажмите на комнату, чтобы заглянуть внутрь</span></div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
 </section>
 
 <!-- ================= ROOM ================= -->
-<section id="scene-room" class="scene" aria-label="Интерьер комнаты">
+<section id="scene-room" class="scene" aria-label="Интерьер комнаты" data-ta="aria-label:a.room">
   <img class="ph" id="phA" alt="">
   <img class="ph" id="phB" alt="">
   <div class="room-shade"></div>
-  <button class="btn btn-ghost back" data-act="toPlan">← К планировке</button>
+  <button class="btn btn-ghost back" data-act="toPlan" data-t="back.plan">← К планировке</button>
   <div class="room-info">
     <div class="eyebrow" id="roomEyebrow"></div>
     <h2 id="roomName"></h2>
@@ -325,11 +329,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     <ul class="tags" id="roomTags"></ul>
   </div>
   <div class="room-side">
-    <svg id="mini" viewBox="-12 -12 1024 584" aria-label="Мини-план"></svg>
+    <svg id="mini" viewBox="-12 -12 1024 584" aria-label="Мини-план" data-ta="aria-label:a.mini"></svg>
     <div class="room-nav">
-      <button data-act="prevRoom" aria-label="Предыдущая комната">←</button>
+      <button data-act="prevRoom" aria-label="Предыдущая комната" data-ta="aria-label:a.prev">←</button>
       <span id="roomCount"></span>
-      <button data-act="nextRoom" aria-label="Следующая комната">→</button>
+      <button data-act="nextRoom" aria-label="Следующая комната" data-ta="aria-label:a.next">→</button>
     </div>
   </div>
 </section>
@@ -338,24 +342,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <div class="modal" id="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <button class="modal-x" data-act="closeModal" aria-label="Закрыть">×</button>
+    <button class="modal-x" data-act="closeModal" aria-label="Закрыть" data-ta="aria-label:close">×</button>
     <div id="mFormWrap">
-      <div class="eyebrow">Частный показ</div>
-      <h3 id="mTitle">Записаться на показ</h3>
+      <div class="eyebrow" data-t="m.eyebrow">Частный показ</div>
+      <h3 id="mTitle" data-t="book">Записаться на показ</h3>
       <p id="mUnit">Менеджер покажет шоурум и резиденции на выбранном этаже.</p>
       <form id="mForm">
-        <label>Имя<input name="name" required autocomplete="name"></label>
-        <label>Телефон<input name="phone" type="tel" required autocomplete="tel" placeholder="+994"></label>
-        <label>Удобная дата<input name="date" type="date"></label>
-        <button class="btn btn-gold" type="submit">Отправить заявку</button>
-        <small>Демо-версия: заявка никуда не отправляется</small>
+        <label><span data-t="m.name">Имя</span><input name="name" required autocomplete="name"></label>
+        <label><span data-t="m.phone">Телефон</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+994"></label>
+        <label><span data-t="m.date">Удобная дата</span><input name="date" type="date"></label>
+        <button class="btn btn-gold" type="submit" data-t="m.send">Отправить заявку</button>
+        <small data-t="m.demo">Демо-версия: заявка никуда не отправляется</small>
       </form>
     </div>
     <div class="thanks" id="mThanks" hidden>
-      <div class="eyebrow">Спасибо</div>
-      <h3>Заявка принята</h3>
-      <p>В настоящем проекте здесь бы перезвонил менеджер.</p>
-      <button class="btn btn-line" data-act="closeModal">Закрыть</button>
+      <div class="eyebrow" data-t="m.thx">Спасибо</div>
+      <h3 data-t="m.ok">Заявка принята</h3>
+      <p data-t="m.okp">В настоящем проекте здесь бы перезвонил менеджер.</p>
+      <button class="btn btn-line" data-act="closeModal" data-t="close">Закрыть</button>
     </div>
   </div>
 </div>
@@ -363,6 +367,83 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <script>
 (() => {
 'use strict';
+
+/* ============================ LANGUAGE (AZ default, RU) ============================ */
+const LANG = (() => {
+  let q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (q === 'az' || q === 'ru') { try { localStorage.setItem('solara-lang', q); } catch (e) {} return q; }
+  try { const v = localStorage.getItem('solara-lang'); if (v === 'az' || v === 'ru') return v; } catch (e) {}
+  return 'az';
+})();
+const DICT = {
+  'meta.title': { ru: 'SOLARA — резиденции у Каспия', az: 'SOLARA — Xəzər sahilində rezidensiyalar' },
+  'meta.desc': { ru: 'SOLARA, Bayıl — 32 этажа над Бакинской бухтой. Демонстрационный проект: выберите этаж, откройте планировку и загляните в комнаты.', az: 'SOLARA, Bayıl — Bakı buxtası üzərində 32 mərtəbə. Demo layihə: mərtəbəni seçin, planı açın və otaqlara baxın.' },
+  'a.home': { ru: 'SOLARA — на главную', az: 'SOLARA — ana səhifə' },
+  'nav.tower': { ru: 'Башня', az: 'Qüllə' },
+  'nav.plans': { ru: 'Планировки', az: 'Planlar' },
+  'book': { ru: 'Записаться на показ', az: 'Baxışa yazılın' },
+  'a.tower': { ru: 'Башня SOLARA', az: 'SOLARA qülləsi' },
+  'a.svg': { ru: 'Вечерний вид на башню SOLARA у Бакинской бухты', az: 'Bakı buxtasında SOLARA qülləsinin axşam görünüşü' },
+  'hero.eyebrow': { ru: 'Резиденции на берегу Каспия', az: 'Xəzər sahilində rezidensiyalar' },
+  'hero.h1': { ru: 'Каждый этаж —<br><em>свой горизонт</em>', az: 'Hər mərtəbə —<br><em>öz üfüqü</em>' },
+  'hero.p': { ru: '32 этажа над Бакинской бухтой. Выберите этаж башни, откройте планировку и загляните в каждую комнату.', az: 'Bakı buxtası üzərində 32 mərtəbə. Qüllənin mərtəbəsini seçin, planı açın və hər otağa baxın.' },
+  'hint': { ru: 'Наведите на этаж и нажмите', az: 'Mərtəbənin üzərinə gətirin və klikləyin' },
+  'hint.touch': { ru: 'Коснитесь этажа, чтобы выбрать', az: 'Seçmək üçün mərtəbəyə toxunun' },
+  'st.floors': { ru: 'этажа', az: 'mərtəbə' },
+  'st.units': { ru: 'резиденций', az: 'rezidensiya' },
+  'st.q': { ru: 'IV кв. 2027', az: 'IV rüb 2027' },
+  'st.handover': { ru: 'сдача', az: 'təhvil' },
+  'note': { ru: 'Демо-проект: название, цены и планировки вымышлены', az: 'Demo layihə: ad, qiymətlər və planlar uydurmadır' },
+  'a.rail': { ru: 'Выбор этажа', az: 'Mərtəbə seçimi' },
+  'a.plan': { ru: 'Планировка резиденции', az: 'Rezidensiyanın planı' },
+  'back.tower': { ru: '← К башне', az: '← Qülləyə' },
+  'plan.hint': { ru: 'Нажмите на комнату, чтобы заглянуть внутрь', az: 'İçəri baxmaq üçün otağa klikləyin' },
+  'a.room': { ru: 'Интерьер комнаты', az: 'Otağın interyeri' },
+  'back.plan': { ru: '← К планировке', az: '← Plana' },
+  'a.mini': { ru: 'Мини-план', az: 'Mini plan' },
+  'a.prev': { ru: 'Предыдущая комната', az: 'Əvvəlki otaq' },
+  'a.next': { ru: 'Следующая комната', az: 'Növbəti otaq' },
+  'close': { ru: 'Закрыть', az: 'Bağla' },
+  'm.eyebrow': { ru: 'Частный показ', az: 'Fərdi baxış' },
+  'm.unit.tower': { ru: 'Менеджер покажет шоурум и свободные резиденции.', az: 'Menecer şourumu və boş rezidensiyaları göstərəcək.' },
+  'm.unit': { ru: 'Резиденция {f}A · этаж {f}. Менеджер покажет шоурум и эту планировку.', az: 'Rezidensiya {f}A · mərtəbə {f}. Menecer şourumu və bu planı göstərəcək.' },
+  'm.name': { ru: 'Имя', az: 'Ad' },
+  'm.phone': { ru: 'Телефон', az: 'Telefon' },
+  'm.date': { ru: 'Удобная дата', az: 'Uyğun tarix' },
+  'm.send': { ru: 'Отправить заявку', az: 'Müraciət göndərin' },
+  'm.demo': { ru: 'Демо-версия: заявка никуда не отправляется', az: 'Demo versiya: müraciət heç yerə göndərilmir' },
+  'm.thx': { ru: 'Спасибо', az: 'Təşəkkürlər' },
+  'm.ok': { ru: 'Заявка принята', az: 'Müraciət qəbul olundu' },
+  'm.okp': { ru: 'В настоящем проекте здесь бы перезвонил менеджер.', az: 'Real layihədə burada menecer sizə zəng edərdi.' },
+  'st.free': { ru: 'Свободна', az: 'Boşdur' }, 'st.hold': { ru: 'Бронь', az: 'Rezerv' }, 'st.sold': { ru: 'Продана', az: 'Satılıb' },
+  'fc.floor': { ru: 'Этаж', az: 'Mərtəbə' },
+  'fc.free': { ru: 'Свободно', az: 'Boş' },
+  'fc.of4': { ru: '{n} из 4', az: '{n} / 4' },
+  'fc.areas': { ru: 'Площади', az: 'Sahələr' },
+  'fc.from': { ru: 'Цена от', az: 'Qiymət, min.' },
+  'fc.prices': { ru: 'Цены', az: 'Qiymətlər' },
+  'fc.cta': { ru: 'Нажмите, чтобы открыть →', az: 'Açmaq üçün klikləyin →' },
+  'fc.open': { ru: 'Открыть этаж {f}', az: 'Mərtəbə {f} — açın' },
+  'm2': { ru: 'м²', az: 'm²' }, 'm': { ru: 'м', az: 'm' },
+  'pin.aria': { ru: '{n}, {a} м² — открыть фото', az: '{n}, {a} m² — fotonu açın' },
+  'p.eyebrow': { ru: 'Этаж {f} · вид на бухту', az: 'Mərtəbə {f} · buxta mənzərəsi' },
+  'p.down': { ru: 'Этаж ниже', az: 'Aşağı mərtəbə' }, 'p.up': { ru: 'Этаж выше', az: 'Yuxarı mərtəbə' },
+  'p.title': { ru: 'Резиденция {f}A', az: 'Rezidensiya {f}A' },
+  'p.lead': { ru: 'Угловая резиденция с панорамными окнами на Бакинскую бухту, террасой {t} м² и раздельными спальнями.', az: 'Bakı buxtasına baxan panoram pəncərəli künc rezidensiya, {t} m² terras və ayrı yataq otaqları.' },
+  'p.area': { ru: 'Площадь', az: 'Sahə' }, 'p.beds': { ru: 'Спальни', az: 'Yataq otağı' }, 'p.baths': { ru: 'Санузла', az: 'Sanitar qovşaq' }, 'p.ceil': { ru: 'Потолки', az: 'Tavan' },
+  'p.rooms': { ru: 'Комнаты · фото', az: 'Otaqlar · foto' },
+  'p.others': { ru: 'Другие резиденции на этаже', az: 'Mərtəbədəki digər rezidensiyalar' },
+  'p.tiny': { ru: 'Демонстрационный проект. Название, цены и планировки вымышлены; фото интерьеров — Unsplash.', az: 'Demo layihə. Ad, qiymətlər və planlar uydurmadır; interyer fotoları — Unsplash.' },
+  'r.eyebrow': { ru: 'Этаж {f} · Резиденция {f}A · {a} м²', az: 'Mərtəbə {f} · Rezidensiya {f}A · {a} m²' },
+  'r.alt': { ru: '{n} — интерьер', az: '{n} — interyer' },
+};
+const T = (k, v) => { const e = DICT[k]; let s = e ? (e[LANG] ?? e.ru) : k; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
+document.documentElement.lang = LANG;
+document.title = T('meta.title');
+document.querySelector('meta[name="description"]').setAttribute('content', T('meta.desc'));
+document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = T(e.dataset.t); });
+document.querySelectorAll('[data-ta]').forEach(e => e.dataset.ta.split(',').forEach(pr => { const [a, k] = pr.split(':'); e.setAttribute(a, T(k)); }));
+{ const sw = document.getElementById('langSw'), other = LANG === 'az' ? 'ru' : 'az'; sw.textContent = other.toUpperCase(); sw.href = '?lang=' + other; sw.setAttribute('aria-label', other === 'ru' ? 'Русская версия' : 'Azərbaycan dilində'); sw.lang = other; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -398,6 +479,17 @@ const ROOMS = [
     tags: ['Угловая', 'Своя ванная', 'Рабочее место'] },
   { id: 'bath2', name: 'Ванная', x: 880, y: 340, w: 120, h: 220, mat: 'stone' },
 ];
+const ROOMS_AZ = {
+  terrace: { name: 'Terras' },
+  master: { name: 'Əsas yataq otağı', short: 'Yataq', desc: 'Xəzərə baxan divarboyu pəncərə, ayrıca qarderob və hamam otağı. Səhər burada dənizlə başlayır.', tags: ['Buxta mənzərəsi', 'Qarderob', 'Ayrıca hamam'] },
+  living: { name: 'Qonaq otağı', short: 'Qonaq', desc: 'Döşəmədən tavana panoram şüşələr və terrasa çıxış. 3,3 m tavan, isti döşəmə, bulvarın üzərində sakitlik.', tags: ['Terrasa çıxış', '3,3 m tavan', 'İsti döşəmə'] },
+  kitchen: { name: 'Mətbəx və yemək otağı', short: 'Mətbəx', desc: 'Daş səthli mətbəx adası, premium sinif quraşdırılmış texnika və pəncərə önündə böyük ailə üçün masa.', tags: ['Mətbəx adası', 'Quraşdırılmış texnika', 'Künc pəncərə'] },
+  bath: { name: 'Əsas hamam', short: 'Hamam', desc: 'Ayrıca dayanan vanna, tropik duşlu kabinə və təbii daşdan isti döşəmə.', tags: ['Vanna', 'Tropik duş', 'Təbii daş'] },
+  wardrobe: { name: 'Qarderob' }, hall: { name: 'Dəhliz' }, wc: { name: 'Tualet' },
+  bed2: { name: 'Yataq otağı 2', short: 'Yataq 2', desc: 'Şəhərə baxan pəncərəli işıqlı künc yataq otağı və ayrıca hamam — uşaqlar və ya qonaqlar üçün.', tags: ['Künc otaq', 'Ayrıca hamam', 'İş yeri'] },
+  bath2: { name: 'Hamam' },
+};
+if (LANG === 'az') ROOMS.forEach(r => Object.assign(r, ROOMS_AZ[r.id] || {}));
 ROOMS.forEach(r => { r.area = r.w * r.h * M2; r.cx = r.x + r.w / 2; r.cy = r.y + r.h / 2; });
 const PHOTO = ROOMS.filter(r => r.photo);
 const UNITS = [
@@ -406,7 +498,7 @@ const UNITS = [
   { id: 'C', area: 96, beds: 1, baths: 1 },
   { id: 'D', area: 164, beds: 3, baths: 3 },
 ];
-const ST = { free: 'Свободна', hold: 'Бронь', sold: 'Продана' };
+const ST = { free: T('st.free'), hold: T('st.hold'), sold: T('st.sold') };
 const FLOORS = {};
 { const r = rng(2027); for (let f = 3; f <= 32; f++) FLOORS[f] = UNITS.map(u => { const x = r(); return { ...u, status: x < .55 ? 'free' : x < .76 ? 'hold' : 'sold' }; }); }
 FLOORS[16][0].status = 'free';
@@ -580,7 +672,7 @@ function veilTo(o, duration, delay = 0) {
 const fcard = $('#fcard'), rail = $('#rail');
 for (let f = TW.n; f >= TW.from; f--) {
   const b = el('button', f % 5 === 0 ? 'major' : '', `<span>${f}</span><i></i>`);
-  b.dataset.f = f; b.setAttribute('aria-label', `Этаж ${f}`);
+  b.dataset.f = f; b.setAttribute('aria-label', `${T('fc.floor')} ${f}`);
   rail.append(b);
 }
 function floorSummary(f) {
@@ -593,13 +685,13 @@ function setHover(f) {
   if (!f) { fhl.setAttribute('opacity', 0); fcard.classList.remove('on'); return; }
   fhl.setAttribute('y', floorY(f)); fhl.setAttribute('opacity', 1);
   const s = floorSummary(f);
-  fcard.innerHTML = `<div class="fc-top"><div><div class="eyebrow">Этаж</div></div><div class="fc-n">${f}</div></div>
-    <div class="fc-row"><span>Свободно</span><b>${s.free} из 4</b></div>
-    <div class="fc-row"><span>Площади</span><b>96–164 м²</b></div>
-    <div class="fc-row"><span>${s.free ? 'Цена от' : 'Цены'}</span><b>${fmt(s.from)} ₼</b></div>
+  fcard.innerHTML = `<div class="fc-top"><div><div class="eyebrow">${T('fc.floor')}</div></div><div class="fc-n">${f}</div></div>
+    <div class="fc-row"><span>${T('fc.free')}</span><b>${T('fc.of4', { n: s.free })}</b></div>
+    <div class="fc-row"><span>${T('fc.areas')}</span><b>96–164 ${T('m2')}</b></div>
+    <div class="fc-row"><span>${s.free ? T('fc.from') : T('fc.prices')}</span><b>${fmt(s.from)} ₼</b></div>
     <div class="fc-units">${s.us.map(u => `<span class="u-${u.status}" title="${ST[u.status]}">${u.id}</span>`).join('')}</div>
-    <div class="fc-cta">Нажмите, чтобы открыть →</div>
-    <button class="btn btn-gold fc-open" data-act="openSel">Открыть этаж ${f}</button>`;
+    <div class="fc-cta">${T('fc.cta')}</div>
+    <button class="btn btn-gold fc-open" data-act="openSel">${T('fc.open', { f })}</button>`;
   fcard.classList.toggle('touch', lastPointer === 'touch');
   const hit = svg.querySelector(`.fhit[data-f="${f}"]`).getBoundingClientRect();
   const cw = fcard.offsetWidth, ch = fcard.offsetHeight;
@@ -673,9 +765,9 @@ function box(o) {
   );
   plan.append(b); return b;
 }
-const WH = 46, T = 8;
+const WH = 46, TH = 8;
 function wall(x1, y1, x2, y2, type = 'solid') {
-  const g = type === 'glass', rail = type === 'rail', t = g || rail ? 4 : T, h = rail ? 22 : WH;
+  const g = type === 'glass', rail = type === 'rail', t = g || rail ? 4 : TH, h = rail ? 22 : WH;
   if (y1 === y2) box({ x: x1 - (g || rail ? 0 : t / 2), y: y1 - t / 2, w: x2 - x1 + (g || rail ? 0 : t), d: t, h, cls: g || rail ? 'glass' : '', c: '#f7f5f0' });
   else box({ x: x1 - t / 2, y: y1, w: t, d: y2 - y1, h, cls: g || rail ? 'glass' : '', c: '#f7f5f0' });
 }
@@ -757,8 +849,8 @@ function buildPlan() {
 
   // pins (2D overlay)
   PHOTO.forEach(r => {
-    const p = el('button', 'pin', `<i class="stem"></i><span class="dot">+</span><span class="tag">${r.name} <em>${dec(r.area)} м²</em></span>`);
-    p.dataset.room = r.id; p.setAttribute('aria-label', `${r.name}, ${dec(r.area)} м² — открыть фото`);
+    const p = el('button', 'pin', `<i class="stem"></i><span class="dot">+</span><span class="tag">${r.name} <em>${dec(r.area)} ${T('m2')}</em></span>`);
+    p.dataset.room = r.id; p.setAttribute('aria-label', T('pin.aria', { n: r.name, a: dec(r.area) }));
     pinsEl.append(p); r.pin = p;
   });
 }
@@ -846,24 +938,24 @@ pinsEl.addEventListener('click', e => { const p = e.target.closest('.pin'); if (
 function renderPanel() {
   const f = curFloor, us = FLOORS[f], A = us[0];
   $('#panel').innerHTML = `
-    <div class="p-head"><div class="eyebrow">Этаж ${f} · вид на бухту</div>
-      <div class="floor-step"><button data-act="floorDown" ${f <= TW.from ? 'disabled' : ''} aria-label="Этаж ниже">↓</button><button data-act="floorUp" ${f >= TW.n ? 'disabled' : ''} aria-label="Этаж выше">↑</button></div></div>
-    <h2>Резиденция ${f}A</h2>
+    <div class="p-head"><div class="eyebrow">${T('p.eyebrow', { f })}</div>
+      <div class="floor-step"><button data-act="floorDown" ${f <= TW.from ? 'disabled' : ''} aria-label="${T('p.down')}">↓</button><button data-act="floorUp" ${f >= TW.n ? 'disabled' : ''} aria-label="${T('p.up')}">↑</button></div></div>
+    <h2>${T('p.title', { f })}</h2>
     <span class="pill ${A.status}">${ST[A.status]}</span>
-    <p class="lead">Угловая резиденция с панорамными окнами на Бакинскую бухту, террасой ${dec(ROOMS[0].area)} м² и раздельными спальнями.</p>
+    <p class="lead">${T('p.lead', { t: dec(ROOMS[0].area) })}</p>
     <div class="specs">
-      <div><b>${A.area} м²</b><span>Площадь</span></div>
-      <div><b>${A.beds}</b><span>Спальни</span></div>
-      <div><b>${A.baths}</b><span>Санузла</span></div>
-      <div><b>3,3 м</b><span>Потолки</span></div>
+      <div><b>${A.area} ${T('m2')}</b><span>${T('p.area')}</span></div>
+      <div><b>${A.beds}</b><span>${T('p.beds')}</span></div>
+      <div><b>${A.baths}</b><span>${T('p.baths')}</span></div>
+      <div><b>3,3 ${T('m')}</b><span>${T('p.ceil')}</span></div>
     </div>
-    <div class="price"><b>${fmt(price(A, f))} ₼</b><span>${fmt(ppm(f))} ₼ / м²</span></div>
-    <div class="sub">Комнаты · фото</div>
-    <div class="rooms-list">${PHOTO.map(r => `<button data-room="${r.id}">${r.name}<span>${dec(r.area)} м² →</span></button>`).join('')}</div>
-    <div class="sub">Другие резиденции на этаже</div>
-    <div class="others">${us.slice(1).map(u => `<div><b>${f}${u.id}</b>${u.area} м²<br><small class="u-${u.status}">${ST[u.status]}</small></div>`).join('')}</div>
-    <button class="btn btn-gold" data-act="book">Записаться на показ</button>
-    <p class="tiny">Демонстрационный проект. Название, цены и планировки вымышлены; фото интерьеров — Unsplash.</p>`;
+    <div class="price"><b>${fmt(price(A, f))} ₼</b><span>${fmt(ppm(f))} ₼ / ${T('m2')}</span></div>
+    <div class="sub">${T('p.rooms')}</div>
+    <div class="rooms-list">${PHOTO.map(r => `<button data-room="${r.id}">${r.name}<span>${dec(r.area)} ${T('m2')} →</span></button>`).join('')}</div>
+    <div class="sub">${T('p.others')}</div>
+    <div class="others">${us.slice(1).map(u => `<div><b>${f}${u.id}</b>${u.area} ${T('m2')}<br><small class="u-${u.status}">${ST[u.status]}</small></div>`).join('')}</div>
+    <button class="btn btn-gold" data-act="book">${T('book')}</button>
+    <p class="tiny">${T('p.tiny')}</p>`;
 }
 $('#panel').addEventListener('pointerover', e => { const b = e.target.closest('[data-room]'); setHot(b ? b.dataset.room : null); });
 $('#panel').addEventListener('pointerleave', () => setHot(null));
@@ -883,14 +975,14 @@ mini.innerHTML = ROOMS.map(r => `<rect class="mr${r.photo ? ' mp' : ''}" data-ro
 mini.addEventListener('click', e => { const r = e.target.closest('.mr.mp'); if (r) switchRoom(r.dataset.room); });
 
 function fillRoom(r) {
-  $('#roomEyebrow').textContent = `Этаж ${curFloor} · Резиденция ${curFloor}A · ${dec(r.area)} м²`;
+  $('#roomEyebrow').textContent = T('r.eyebrow', { f: curFloor, a: dec(r.area) });
   $('#roomName').textContent = r.name;
   $('#roomDesc').textContent = r.desc;
   $('#roomTags').innerHTML = r.tags.map(t => `<li>${t}</li>`).join('');
   $('#roomCount').textContent = `${PHOTO.indexOf(r) + 1} / ${PHOTO.length}`;
   mini.querySelectorAll('.mr').forEach(m => m.classList.toggle('cur', m.dataset.room === r.id));
 }
-function setPhoto(img, r) { img.src = `assets/${r.photo}.jpg`; img.alt = `${r.name} — интерьер`; }
+function setPhoto(img, r) { img.src = `assets/${r.photo}.jpg`; img.alt = T('r.alt', { n: r.name }); }
 async function openRoom(id) {
   if (busy || scene !== 'plan') return;
   const r = ROOMS.find(x => x.id === id); if (!r || !r.photo) return;
@@ -941,7 +1033,7 @@ function stepRoom(d) { const i = PHOTO.indexOf(curRoom); switchRoom(PHOTO[(i + d
 const modal = $('#modal'); let lastFocus = null;
 function openModal() {
   lastFocus = document.activeElement;
-  $('#mUnit').textContent = scene === 'tower' ? 'Менеджер покажет шоурум и свободные резиденции.' : `Резиденция ${curFloor}A · этаж ${curFloor}. Менеджер покажет шоурум и эту планировку.`;
+  $('#mUnit').textContent = scene === 'tower' ? T('m.unit.tower') : T('m.unit', { f: curFloor });
   $('#mFormWrap').hidden = false; $('#mThanks').hidden = true;
   modal.hidden = false; setTimeout(() => modal.querySelector('input').focus(), 30);
 }
@@ -983,7 +1075,7 @@ addEventListener('resize', () => {
   if (scene === 'plan') layoutPlan();
   if (hovered && scene === 'tower') setHover(hovered);
 });
-if (matchMedia('(hover: none)').matches) $('#hintText').textContent = 'Коснитесь этажа, чтобы выбрать';
+$('#hintText').textContent = matchMedia('(hover: none)').matches ? T('hint.touch') : T('hint');
 
 /* boot */
 fitTowerViewBox();

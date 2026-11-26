@@ -52,6 +52,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .hud{position:fixed;z-index:20;pointer-events:none}
 .hud>*{pointer-events:auto}
 .top{inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:20px 28px}
+.top-r{display:flex;align-items:center;gap:10px}
+.lang-sw{display:inline-flex;align-items:center;height:46px;padding:0 14px;border:2px solid var(--line-2);font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.08em;text-decoration:none;color:var(--paint);transition:border-color .2s}
+.lang-sw:hover{border-color:var(--paint)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
 .logo svg{width:34px;height:34px}
 .logo b{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.08em;line-height:1}
@@ -242,6 +245,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .top{padding:14px 16px}
   .logo span{display:none}
   .top .btn{height:40px;padding:0 14px;font-size:15px}
+  .lang-sw{height:40px;padding:0 10px;font-size:15px}
   .intro{left:16px;right:16px;top:74px;bottom:auto;max-width:none}
   .intro h1{font-size:34px}
   .intro p{font-size:13.5px;margin-top:8px}
@@ -273,36 +277,36 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <body>
 
 <header class="hud top">
-  <a class="logo" href="#" data-act="home" aria-label="SIRA — на всю стоянку">
+  <a class="logo" href="#" data-act="home" aria-label="SIRA — на всю стоянку" data-ta="aria-label:a.home">
     <svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="1" y="1" width="32" height="32" stroke="#ece7da" stroke-width="2"/><path d="M9 9v16M17 9v16M25 9v16" stroke="#ece7da" stroke-width="2.4"/></svg>
-    <b>SIRA</b><span>Премиум с пробегом<br>Баку, Хатаи</span>
+    <b>SIRA</b><span data-t="logo.sub">Премиум с пробегом<br>Баку, Хатаи</span>
   </a>
-  <button class="btn btn-go" data-act="book">Записаться на осмотр</button>
+  <div class="top-r"><a class="lang-sw" id="langSw" href="?lang=ru">RU</a><button class="btn btn-go" data-act="book" data-t="book">Записаться на осмотр</button></div>
 </header>
 
-<main id="lot" aria-label="Стоянка: 15 автомобилей">
+<main id="lot" aria-label="Стоянка: 15 автомобилей" data-ta="aria-label:a.lot">
   <div id="pv"><div id="iso"><div id="plan"></div></div></div>
 </main>
 
 <section class="intro lot-ui" aria-labelledby="h1">
-  <h1 id="h1">15 машин <em>на&nbsp;стоянке.</em><br>Подойдите к&nbsp;любой</h1>
-  <p>Пять марок, по три модели в ряд: соседей удобно сравнивать. У каждой машины открытая история: пробег, владельцы, сервис.</p>
+  <h1 id="h1" data-t="h1">15 машин <em>на&nbsp;стоянке.</em><br>Подойдите к&nbsp;любой</h1>
+  <p data-t="intro.p">Пять марок, по три модели в ряд: соседей удобно сравнивать. У каждой машины открытая история: пробег, владельцы, сервис.</p>
   <div class="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l11 8-5 1.2 3.2 6.3-2.4 1.2-3.1-6.3L7 17.5z"/></svg><span id="hintText">Наведите — включатся фары. Нажмите — подойдёте</span></div>
 </section>
 
-<nav class="brands lot-ui" id="brands" aria-label="Ряды по маркам"></nav>
-<div class="note lot-ui">Демо-проект<span class="long">: салон, цены и истории вымышлены</span>. Фото — Unsplash</div>
+<nav class="brands lot-ui" id="brands" aria-label="Ряды по маркам" data-ta="aria-label:a.brands"></nav>
+<div class="note lot-ui" data-t="note">Демо-проект<span class="long">: салон, цены и истории вымышлены</span>. Фото — Unsplash</div>
 
 <div id="tag" role="status"></div>
-<div id="strip" aria-label="Сравнение моделей в ряду"></div>
+<div id="strip" aria-label="Сравнение моделей в ряду" data-ta="aria-label:a.strip"></div>
 
-<section id="sheet" aria-label="Карточка автомобиля">
+<section id="sheet" aria-label="Карточка автомобиля" data-ta="aria-label:a.sheet">
   <div class="photo">
     
     <div class="shade"></div>
-    <button class="btn btn-line back" data-act="closeCar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На стоянку</button>
+    <button class="btn btn-line back" data-act="closeCar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-t="back">На стоянку</span></button>
     <div class="thumbs" id="thumbs"></div>
-    <div class="credit">Фото: Unsplash</div>
+    <div class="credit" data-t="credit">Фото: Unsplash</div>
   </div>
   <div class="side" id="side" tabindex="-1"></div>
 </section>
@@ -312,25 +316,91 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div id="drawer" aria-hidden="true">
   <div class="dr" role="dialog" aria-modal="true" aria-labelledby="drTitle">
     <div class="dr-head">
-      <div><h2 id="drTitle">Записаться на осмотр</h2><p class="sub" id="drSub">Покажем машину на стоянке, дадим проехать и проверить на подъёмнике.</p></div>
-      <button class="x" data-act="closeBook" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div><h2 id="drTitle" data-t="book">Записаться на осмотр</h2><p class="sub" id="drSub" data-t="dr.sub">Покажем машину на стоянке, дадим проехать и проверить на подъёмнике.</p></div>
+      <button class="x" data-act="closeBook" aria-label="Закрыть" data-ta="aria-label:close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <form id="bookForm" novalidate>
-      <label class="fld"><span>Машина</span><select id="fCar" name="car"></select></label>
-      <label class="fld" id="fldName"><span>Как к вам обращаться</span><input name="name" autocomplete="name" placeholder="Имя"></label>
-      <label class="fld" id="fldPhone"><span>Телефон или WhatsApp</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+994 __ ___ __ __"><span class="msg">Укажите номер: по нему менеджер подтвердит время.</span></label>
-      <div class="fld"><span>День</span><div class="chips" id="fDay"></div></div>
-      <div class="fld"><span>Время</span><div class="chips" id="fTime"></div></div>
-      <button class="btn btn-go" type="submit">Записаться</button>
-      <small class="fine">Это демо: заявка никуда не отправляется.</small>
+      <label class="fld"><span data-t="f.car">Машина</span><select id="fCar" name="car"></select></label>
+      <label class="fld" id="fldName"><span data-t="f.name">Как к вам обращаться</span><input name="name" autocomplete="name" placeholder="Имя" data-ta="placeholder:f.nameph"></label>
+      <label class="fld" id="fldPhone"><span data-t="f.phone">Телефон или WhatsApp</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+994 __ ___ __ __"><span class="msg" data-t="f.err">Укажите номер: по нему менеджер подтвердит время.</span></label>
+      <div class="fld"><span data-t="f.day">День</span><div class="chips" id="fDay"></div></div>
+      <div class="fld"><span data-t="f.time">Время</span><div class="chips" id="fTime"></div></div>
+      <button class="btn btn-go" type="submit" data-t="f.submit">Записаться</button>
+      <small class="fine" data-t="f.fine">Это демо: заявка никуда не отправляется.</small>
     </form>
-    <div class="done" id="done" hidden><b>Готово</b><p id="doneText"></p></div>
+    <div class="done" id="done" hidden><b data-t="f.done">Готово</b><p id="doneText"></p></div>
   </div>
 </div>
 
 <script>
 (() => {
 'use strict';
+
+/* ============================ LANGUAGE (AZ default, RU) ============================ */
+const LANG = (() => {
+  let q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (q === 'az' || q === 'ru') { try { localStorage.setItem('sira-lang', q); } catch (e) {} return q; }
+  try { const v = localStorage.getItem('sira-lang'); if (v === 'az' || v === 'ru') return v; } catch (e) {}
+  return 'az';
+})();
+const DICT = {
+  'meta.title': { ru: 'SIRA — премиум с пробегом, Баку', az: 'SIRA — yürüşlü premium avtomobillər, Bakı' },
+  'meta.desc': { ru: 'SIRA — стоянка премиальных автомобилей с пробегом в Баку. Демо-проект: пройдитесь по рядам, сравните соседей и откройте историю каждой машины.', az: 'SIRA — Bakıda yürüşlü premium avtomobillərin dayanacağı. Demo layihə: cərgələri gəzin, qonşu modelləri müqayisə edin və hər maşının tarixçəsini açın.' },
+  'a.home': { ru: 'SIRA — на всю стоянку', az: 'SIRA — bütün dayanacaq' },
+  'logo.sub': { ru: 'Премиум с пробегом<br>Баку, Хатаи', az: 'Yürüşlü premium<br>Bakı, Xətai' },
+  'book': { ru: 'Записаться на осмотр', az: 'Baxışa yazılın' },
+  'a.lot': { ru: 'Стоянка: 15 автомобилей', az: 'Dayanacaq: 15 avtomobil' },
+  'h1': { ru: '15 машин <em>на&nbsp;стоянке.</em><br>Подойдите к&nbsp;любой', az: '15 maşın <em>dayanacaqda.</em><br>İstənilənə yaxınlaşın' },
+  'intro.p': { ru: 'Пять марок, по три модели в ряд: соседей удобно сравнивать. У каждой машины открытая история: пробег, владельцы, сервис.', az: 'Beş marka, hər cərgədə üç model: qonşuları müqayisə etmək rahatdır. Hər maşının tarixçəsi açıqdır: yürüş, sahiblər, servis.' },
+  'hint': { ru: 'Наведите — включатся фары. Нажмите — подойдёте', az: 'Üzərinə gətirin — faralar yanacaq. Klikləyin — yaxınlaşacaqsınız' },
+  'hint.touch': { ru: 'Нажмите на машину — подойдёте ближе', az: 'Maşına toxunun — yaxından baxın' },
+  'a.brands': { ru: 'Ряды по маркам', az: 'Markalar üzrə cərgələr' },
+  'note': { ru: 'Демо-проект<span class="long">: салон, цены и истории вымышлены</span>. Фото — Unsplash', az: 'Demo layihə<span class="long">: salon, qiymətlər və tarixçələr uydurmadır</span>. Foto — Unsplash' },
+  'a.strip': { ru: 'Сравнение моделей в ряду', az: 'Cərgədəki modellərin müqayisəsi' },
+  'a.sheet': { ru: 'Карточка автомобиля', az: 'Avtomobil kartı' },
+  'back': { ru: 'На стоянку', az: 'Dayanacağa' },
+  'credit': { ru: 'Фото: Unsplash', az: 'Foto: Unsplash' },
+  'dr.sub': { ru: 'Покажем машину на стоянке, дадим проехать и проверить на подъёмнике.', az: 'Maşını dayanacaqda göstərəcəyik, sürməyə və qaldırıcıda yoxlamağa imkan verəcəyik.' },
+  'close': { ru: 'Закрыть', az: 'Bağla' },
+  'f.car': { ru: 'Машина', az: 'Maşın' },
+  'f.name': { ru: 'Как к вам обращаться', az: 'Sizə necə müraciət edək' },
+  'f.nameph': { ru: 'Имя', az: 'Ad' },
+  'f.phone': { ru: 'Телефон или WhatsApp', az: 'Telefon və ya WhatsApp' },
+  'f.err': { ru: 'Укажите номер: по нему менеджер подтвердит время.', az: 'Nömrəni yazın: menecer vaxtı onunla təsdiqləyəcək.' },
+  'f.day': { ru: 'День', az: 'Gün' }, 'f.time': { ru: 'Время', az: 'Saat' },
+  'f.submit': { ru: 'Записаться', az: 'Yazılın' },
+  'f.fine': { ru: 'Это демо: заявка никуда не отправляется.', az: 'Bu demodur: müraciət heç yerə göndərilmir.' },
+  'f.done': { ru: 'Готово', az: 'Hazırdır' },
+  'f.busy': { ru: 'Занято', az: 'Məşğuldur' },
+  'f.hold': { ru: ' (бронь)', az: ' (rezerv)' },
+  'f.doneText': { ru: '{car} — {day}, {time}. В настоящем салоне менеджер написал бы вам в WhatsApp. Это демо, заявка никуда не ушла.', az: '{car} — {day}, {time}. Real salonda menecer sizə WhatsApp-da yazardı. Bu demodur, müraciət heç yerə getmədi.' },
+  'st.hold': { ru: 'Бронь', az: 'Rezerv' }, 'st.ok': { ru: 'В наличии', az: 'Satışda' },
+  'owners': { ru: '{n} владелец|{n} владельца', az: '{n} sahib|{n} sahib' },
+  'go': { ru: 'Подойти ближе', az: 'Yaxınlaşın' },
+  'models.from': { ru: '{n} модели · от {p} тыс. ₼', az: '{n} model · {p} min ₼-dan' },
+  'all': { ru: 'Вся стоянка', az: 'Bütün dayanacaq' },
+  'year': { ru: 'Год', az: 'İl' }, 'mileage': { ru: 'Пробег', az: 'Yürüş' }, 'power': { ru: 'Мощность', az: 'Güc' }, 'ownersN': { ru: 'Владельцев', az: 'Sahiblər' },
+  'km': { ru: 'км', az: 'km' }, 'hp': { ru: 'л.с.', az: 'a.g.' },
+  'cheapest': { ru: 'мин. в ряду', az: 'cərgədə ən ucuz' },
+  'photo': { ru: 'фото', az: 'foto' }, 'Photo': { ru: 'Фото', az: 'Foto' },
+  'delta': { ru: '{more} на {p} ₼, пробег {kmore} на {k} км', az: '{p} ₼ {more}, yürüş {k} km {kmore}' },
+  'dearer': { ru: 'дороже', az: 'baha' }, 'cheaper': { ru: 'дешевле', az: 'ucuz' }, 'kmMore': { ru: 'больше', az: 'çox' }, 'kmLess': { ru: 'меньше', az: 'az' },
+  'yr': { ru: 'год', az: 'il' }, 'bay': { ru: 'бокс', az: 'boks' },
+  'haggle': { ru: 'торг на осмотре', az: 'baxışda razılaşmaq olar' },
+  'hold.until': { ru: 'Бронь до 2 декабря', az: '2 dekabradək rezervdədir' }, 'onlot': { ru: 'В наличии на стоянке', az: 'Dayanacaqda mövcuddur' },
+  'sibs': { ru: 'Соседи по ряду', az: 'Cərgə qonşuları' },
+  'specs': { ru: 'Характеристики', az: 'Xüsusiyyətlər' },
+  'engine': { ru: 'Двигатель', az: 'Mühərrik' }, 'gear': { ru: 'Коробка', az: 'Sürətlər qutusu' }, 'drive': { ru: 'Привод', az: 'Ötürücü' }, 'body': { ru: 'Кузов', az: 'Kuzov' }, 'color': { ru: 'Цвет', az: 'Rəng' },
+  'history': { ru: 'История', az: 'Tarixçə' }, 'new': { ru: 'новая', az: 'yeni' },
+  'disc': { ru: 'Демо-проект: салон SIRA, цены, VIN и истории обслуживания вымышлены. Фото — Unsplash, на снимках могут быть другие экземпляры той же модели.', az: 'Demo layihə: SIRA salonu, qiymətlər, VIN və servis tarixçələri uydurmadır. Foto — Unsplash, şəkillərdə eyni modelin başqa nüsxələri ola bilər.' },
+};
+const T = (k, v) => { const e = DICT[k]; let s = e ? (e[LANG] ?? e.ru) : k; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
+document.documentElement.lang = LANG;
+document.title = T('meta.title');
+document.querySelector('meta[name="description"]').setAttribute('content', T('meta.desc'));
+document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = T(e.dataset.t); });
+document.querySelectorAll('[data-ta]').forEach(e => e.dataset.ta.split(',').forEach(pr => { const [a, k] = pr.split(':'); e.setAttribute(a, T(k)); }));
+{ const sw = document.getElementById('langSw'), other = LANG === 'az' ? 'ru' : 'az'; sw.textContent = other.toUpperCase(); sw.href = '?lang=' + other + location.hash; sw.setAttribute('aria-label', other === 'ru' ? 'Русская версия' : 'Azərbaycan dilində'); sw.lang = other; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -435,6 +505,41 @@ const CARS = [
     log: [['08.2021', 0, 'Первая регистрация, Баку'], ['09.2022', 14300, 'ТО у официального дилера'], ['10.2023', 26900, 'ТО, защита картера'], ['09.2024', 36800, 'ТО перед продажей']],
     checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено']] },
 ];
+if (LANG === 'az') {
+  const X = {
+    'Обсидиан, чёрный металлик': 'Obsidian, qara metallik', 'Полярный белый': 'Qütb ağı', 'Чёрный': 'Qara', 'Тёмно-серый металлик': 'Tünd boz metallik',
+    'Синий Marina Bay': 'Marina Bay mavisi', 'Чёрный сапфир': 'Qara sapfir', 'Белый Carrara': 'Carrara ağı', 'Арктический серый': 'Arktik boz',
+    'Белый перламутр': 'Ağ sədəf', 'Графит': 'Qrafit', 'Белый Fuji': 'Fuji ağı', 'Синий Estoril': 'Estoril mavisi', 'Серый Carpathian': 'Carpathian bozu',
+    'Кроссовер': 'Krossover', 'Кроссовер-купе': 'Kupe-krossover', 'Внедорожник': 'Yolsuzluq avtomobili', 'Внедорожник, 7 мест': 'Yolsuzluq avtomobili, 7 yer', 'Внедорожник, 8 мест': 'Yolsuzluq avtomobili, 8 yer', 'Купе': 'Kupe',
+    'Первая регистрация, Германия': 'İlk qeydiyyat, Almaniya', 'Первая регистрация, ОАЭ': 'İlk qeydiyyat, BƏƏ', 'Первая регистрация, Баку': 'İlk qeydiyyat, Bakı', 'Первая регистрация, Великобритания': 'İlk qeydiyyat, Böyük Britaniya',
+    'Плановое ТО у официального дилера': 'Rəsmi dilerdə planlı texniki baxış', 'ТО у официального дилера': 'Rəsmi dilerdə texniki baxış',
+    'Замена тормозных дисков и колодок': 'Əyləc diskləri və kolodkaları dəyişdirildi', 'Ввоз в Азербайджан, растаможен': 'Azərbaycana gətirilib, gömrükdən keçib',
+    'ТО, обновление ПО мультимедиа': 'Texniki baxış, multimedia proqramı yeniləndi', 'ТО, новые шины Pirelli P Zero': 'Texniki baxış, yeni Pirelli P Zero şinləri',
+    'ТО перед продажей у нас': 'Satışdan əvvəl bizdə texniki baxış', 'Ремонт заднего бампера после парковки': 'Parklanma zamanı zədələnmiş arxa bamperin təmiri',
+    'ТО, замена масла в коробке': 'Texniki baxış, sürətlər qutusunun yağı dəyişdirildi', 'Замена тормозных колодок': 'Əyləc kolodkaları dəyişdirildi',
+    'ТО, замена свечей': 'Texniki baxış, şamlar dəyişdirildi', 'ТО, керамическое покрытие кузова': 'Texniki baxış, kuzova keramik örtük', 'Предпродажная проверка': 'Satışdan əvvəl yoxlama',
+    'ТО, замена тормозной жидкости': 'Texniki baxış, əyləc mayesi dəyişdirildi', 'Замена пневмобаллонов подвески': 'Pnevmatik asqının balonları dəyişdirildi',
+    'ТО, замена цепи ГРМ': 'Texniki baxış, qazpaylama zənciri dəyişdirildi', 'ТО, новые шины': 'Texniki baxış, yeni şinlər', 'ТО, замена салонного фильтра': 'Texniki baxış, salon filtri dəyişdirildi',
+    'Замена амортизаторов': 'Amortizatorlar dəyişdirildi', 'ТО, проверка на подъёмнике': 'Texniki baxış, qaldırıcıda yoxlama', 'ТО, новые шины Michelin': 'Texniki baxış, yeni Michelin şinləri',
+    'ТО, замена пневмобаллонов': 'Texniki baxış, pnevmobalonlar dəyişdirildi', 'Ввоз в Азербайджан, ТО': 'Azərbaycana gətirilib, texniki baxış', 'ТО, защита картера': 'Texniki baxış, karter qoruyucusu quraşdırıldı', 'ТО перед продажей': 'Satışdan əvvəl texniki baxış',
+    'Юридически чистая, без залогов': 'Hüquqi cəhətdən təmiz, girovsuz', 'ДТП по базам не найдено': 'Bazalarda qəza qeydə alınmayıb', 'Один владелец': 'Bir sahib',
+    'Сервисная книжка с отметками': 'Qeydləri olan servis kitabçası', 'Юридически чистая': 'Hüquqi cəhətdən təmiz',
+    'Мелкий ремонт бампера в 2021 году, крашен один элемент': '2021-ci ildə bamperin kiçik təmiri, bir detal rənglənib', 'Один владелец, салонная машина': 'Bir sahib, salondan alınıb',
+    'Гарантия BMW до 04.2026': 'BMW zəmanəti 04.2026-dək', 'Гарантия BMW до 01.2026': 'BMW zəmanəti 01.2026-dək', 'Третий владелец, пробег выше среднего': 'Üçüncü sahib, yürüş ortadan yüksəkdir',
+    'Керамические тормоза PCCB': 'PCCB keramik əyləcləri', 'Гарантия Lexus до 03.2026': 'Lexus zəmanəti 03.2026-dək', 'Выезжала только летом, хранилась в гараже': 'Yalnız yayda sürülüb, qarajda saxlanılıb', 'Гарантия до 04.2026': 'Zəmanət 04.2026-dək',
+  };
+  const W = [['битурбо', 'biturbo'], ['турбо', 'turbo'], ['дизель', 'dizel'], ['мягкий гибрид', 'yüngül hibrid'], ['гибрид', 'hibrid'], ['атмосферный', 'atmosfer'], ['компрессор', 'kompressor'],
+    ['АКПП', 'Avtomat'], ['Робот', 'Robot'], [/(\d+) ступеней/, '$1 pilləli'], ['Полный', 'Tam ötürücü'], ['Задний', 'Arxa ötürücü']];
+  const words = v => W.reduce((s, [a, b]) => s.replace(a, b), v);
+  const x = v => X[v] ?? words(v);
+  CARS.forEach(c => {
+    ['colorName', 'bodyType', 'engine', 'gear', 'drive'].forEach(k => { c[k] = x(c[k]); });
+    c.log = c.log.map(([d, km, t]) => [d, km, x(t)]);
+    c.checks = c.checks.map(([ok, t]) => [ok, x(t)]);
+  });
+  const left = CARS.flatMap(c => [c.colorName, c.bodyType, c.engine, c.gear, c.drive, ...c.log.map(l => l[2]), ...c.checks.map(l => l[1])]).filter(v => /[А-Яа-яЁё]/.test(v));
+  if (left.length) console.warn('Untranslated:', left);
+}
 const brandOf = c => BRANDS.find(b => b.id === c.b);
 BRANDS.forEach(b => { b.cars = CARS.filter(c => c.b === b.id); });
 CARS.forEach(c => {
@@ -659,17 +764,17 @@ function layout() {
 /* ============================ HOVER / TAG ============================ */
 const tag = $('#tag');
 let hot = null, touchSel = null, lastPointer = 'mouse';
-function statusText(c) { return c.hold ? 'Бронь' : 'В наличии'; }
+function statusText(c) { return c.hold ? T('st.hold') : T('st.ok'); }
 function setHot(c) {
   if (hot === c) return;
   if (hot) hot.node.classList.remove('on');
   hot = c;
   if (!c) { tag.classList.remove('on'); return; }
   c.node.classList.add('on');
-  tag.innerHTML = `<b>${brandOf(c).name} ${c.model}</b>
-    <div class="meta num">${c.year} · ${fmt(c.km)} км · ${c.owners} ${c.owners === 1 ? 'владелец' : 'владельца'}</div>
+  tag.innerHTML = `<b lang="en">${brandOf(c).name} ${c.model}</b>
+    <div class="meta num">${c.year} · ${fmt(c.km)} ${T('km')} · ${T('owners', { n: c.owners }).split('|')[c.owners === 1 ? 0 : 1]}</div>
     <div class="price"><strong class="num">${fmt(c.price)} ₼</strong><span class="st${c.hold ? ' hold' : ''}">${statusText(c)}</span></div>
-    <button class="btn btn-line go" data-act="openHot">Подойти ближе</button>`;
+    <button class="btn btn-line go" data-act="openHot">${T('go')}</button>`;
   tag.classList.toggle('touch', lastPointer === 'touch');
   tag.classList.add('on'); placeTag();
   document.querySelectorAll('.cmp').forEach(x => x.classList.toggle('hot', x.dataset.car === c.id));
@@ -699,14 +804,14 @@ $('#lot').addEventListener('click', e => {
 /* ============================ ROWS ============================ */
 const brandsNav = $('#brands'), strip = $('#strip');
 let curRow = null;
-brandsNav.innerHTML = BRANDS.map(b => `<button data-brand="${b.id}" aria-pressed="false"><b>${b.name}</b><span>${b.cars.length} модели · от ${fmt(Math.min(...b.cars.map(c => c.price)) / 1000)} тыс. ₼</span></button>`).join('');
+brandsNav.innerHTML = BRANDS.map(b => `<button data-brand="${b.id}" aria-pressed="false"><b lang="en">${b.name}</b><span>${T('models.from', { n: b.cars.length, p: fmt(Math.min(...b.cars.map(c => c.price)) / 1000) })}</span></button>`).join('');
 brandsNav.addEventListener('click', e => { const b = e.target.closest('[data-brand]'); if (b) { const br = BRANDS.find(x => x.id === b.dataset.brand); curRow === br ? showLot() : showRow(br); } });
 function renderStrip(b) {
   const minP = Math.min(...b.cars.map(c => c.price));
-  strip.innerHTML = `<button class="btn btn-line back" data-act="lotView">${ICON.left}Вся стоянка</button>` + b.cars.map(c => `
-    <button class="cmp" data-car="${c.id}"><b>${c.model}</b>
-      <dl class="num"><dt>Год</dt><dd>${c.year}</dd><dt>Пробег</dt><dd>${fmt(c.km)} км</dd><dt>Мощность</dt><dd>${c.hp} л.с.</dd><dt>Владельцев</dt><dd>${c.owners}</dd></dl>
-      <div class="p num"><span>${fmt(c.price)} ₼${c.price === minP ? ' <span class="lo">мин. в ряду</span>' : ''}</span>${ICON.right}</div></button>`).join('');
+  strip.innerHTML = `<button class="btn btn-line back" data-act="lotView">${ICON.left}${T('all')}</button>` + b.cars.map(c => `
+    <button class="cmp" data-car="${c.id}"><b lang="en">${c.model}</b>
+      <dl class="num"><dt>${T('year')}</dt><dd>${c.year}</dd><dt>${T('mileage')}</dt><dd>${fmt(c.km)} ${T('km')}</dd><dt>${T('power')}</dt><dd>${c.hp} ${T('hp')}</dd><dt>${T('ownersN')}</dt><dd>${c.owners}</dd></dl>
+      <div class="p num"><span>${fmt(c.price)} ₼${c.price === minP ? ` <span class="lo">${T('cheapest')}</span>` : ''}</span>${ICON.right}</div></button>`).join('');
 }
 strip.addEventListener('click', e => { const c = e.target.closest('.cmp'); if (c) openCar(CARS.find(x => x.id === c.dataset.car)); });
 strip.addEventListener('pointerover', e => { const c = e.target.closest('.cmp'); if (c) setHot(CARS.find(x => x.id === c.dataset.car)); });
@@ -733,30 +838,30 @@ const sheet = $('#sheet'), side = $('#side'), thumbs = $('#thumbs');
 const phA = new Image(), phB = new Image(); phA.alt = phB.alt = ''; $('.photo').prepend(phA, phB);
 let cur = null, front = phA, returnTo = null;
 function src(p) { return `assets/cars/${p}.jpg`; }
-function setPhoto(img, c, i) { const [p, pos] = c.photos[i]; img.src = src(p); img.style.objectPosition = pos; img.alt = `${brandOf(c).name} ${c.model}, фото ${i + 1}`; }
+function setPhoto(img, c, i) { const [p, pos] = c.photos[i]; img.src = src(p); img.style.objectPosition = pos; img.alt = `${brandOf(c).name} ${c.model}, ${T('photo')} ${i + 1}`; }
 function renderSheet(c) {
   const b = brandOf(c), sibs = b.cars.filter(x => x !== c);
-  const delta = x => { const d = x.price - c.price, k = x.km - c.km; return `${d > 0 ? 'дороже' : 'дешевле'} на ${fmt(Math.abs(d))} ₼, пробег ${k > 0 ? 'больше' : 'меньше'} на ${fmt(Math.abs(k))} км`; };
+  const delta = x => { const d = x.price - c.price, k = x.km - c.km; return T('delta', { more: d > 0 ? T('dearer') : T('cheaper'), p: fmt(Math.abs(d)), kmore: k > 0 ? T('kmMore') : T('kmLess'), k: fmt(Math.abs(k)) }); };
   side.innerHTML = `
-    <h1><span>${b.name}</span> ${c.model}</h1>
-    <div class="facts num"><span><b>${c.year}</b> год</span><span><b>${fmt(c.km)}</b> км</span><span><b>${c.hp}</b> л.с.</span><span>бокс <b>${c.bay}</b></span></div>
-    <div class="pricebox"><div><strong class="num">${fmt(c.price)} ₼</strong><small class="num">≈ ${fmt(Math.round(c.price / USD / 100) * 100)} $ · торг на осмотре</small></div>
-      <div class="status${c.hold ? ' hold' : ''}"><i></i>${c.hold ? 'Бронь до 2 декабря' : 'В наличии на стоянке'}</div></div>
-    <div class="actions"><button class="btn btn-go" data-act="book">Записаться на осмотр</button><button class="btn btn-line" data-act="toSibs">Соседи по ряду</button></div>
-    <h2>Характеристики</h2>
+    <h1 lang="en"><span>${b.name}</span> ${c.model}</h1>
+    <div class="facts num"><span><b>${c.year}</b> ${T('yr')}</span><span><b>${fmt(c.km)}</b> ${T('km')}</span><span><b>${c.hp}</b> ${T('hp')}</span><span>${T('bay')} <b>${c.bay}</b></span></div>
+    <div class="pricebox"><div><strong class="num">${fmt(c.price)} ₼</strong><small class="num">≈ ${fmt(Math.round(c.price / USD / 100) * 100)} $ · ${T('haggle')}</small></div>
+      <div class="status${c.hold ? ' hold' : ''}"><i></i>${c.hold ? T('hold.until') : T('onlot')}</div></div>
+    <div class="actions"><button class="btn btn-go" data-act="book">${T('book')}</button><button class="btn btn-line" data-act="toSibs">${T('sibs')}</button></div>
+    <h2>${T('specs')}</h2>
     <dl class="specs">
-      <div><dt>Двигатель</dt><dd>${c.engine}</dd></div><div><dt>Мощность</dt><dd class="num">${c.hp} л.с.</dd></div>
-      <div><dt>Коробка</dt><dd>${c.gear}</dd></div><div><dt>Привод</dt><dd>${c.drive}</dd></div>
-      <div><dt>Кузов</dt><dd>${c.bodyType}</dd></div><div><dt>Цвет</dt><dd>${c.colorName}</dd></div>
-      <div><dt>Владельцев</dt><dd class="num">${c.owners}</dd></div><div><dt>VIN</dt><dd class="num">${c.vin}</dd></div>
+      <div><dt>${T('engine')}</dt><dd>${c.engine}</dd></div><div><dt>${T('power')}</dt><dd class="num">${c.hp} ${T('hp')}</dd></div>
+      <div><dt>${T('gear')}</dt><dd>${c.gear}</dd></div><div><dt>${T('drive')}</dt><dd>${c.drive}</dd></div>
+      <div><dt>${T('body')}</dt><dd>${c.bodyType}</dd></div><div><dt>${T('color')}</dt><dd>${c.colorName}</dd></div>
+      <div><dt>${T('ownersN')}</dt><dd class="num">${c.owners}</dd></div><div><dt>VIN</dt><dd class="num">${c.vin}</dd></div>
     </dl>
-    <h2>История</h2>
-    <ol class="log">${c.log.map(([d, km, t]) => `<li><time class="num">${d}</time><p>${t}</p><small class="num">${km ? fmt(km) + ' км' : 'новая'}</small></li>`).join('')}</ol>
+    <h2>${T('history')}</h2>
+    <ol class="log">${c.log.map(([d, km, t]) => `<li><time class="num">${d}</time><p>${t}</p><small class="num">${km ? fmt(km) + ' ' + T('km') : T('new')}</small></li>`).join('')}</ol>
     <div class="checks">${c.checks.map(([ok, t]) => `<div class="${ok ? '' : 'warn'}">${ok ? ICON.check : ICON.warn}<span>${t}</span></div>`).join('')}</div>
-    <h2 id="sibsTitle">Соседи по ряду</h2>
-    <div class="sibs">${sibs.map(x => `<button class="sib" data-car="${x.id}"><img src="${src(x.photos[0][0])}" style="object-position:${x.photos[0][1]}" alt="" loading="lazy"><div><b>${x.model}</b><span class="num">${x.year} · ${fmt(x.km)} км · ${fmt(x.price)} ₼</span><em class="num">${delta(x)}</em></div></button>`).join('')}</div>
-    <p class="disc">Демо-проект: салон SIRA, цены, VIN и истории обслуживания вымышлены. Фото — Unsplash, на снимках могут быть другие экземпляры той же модели.</p>`;
-  thumbs.innerHTML = c.photos.length > 1 ? c.photos.map((p, i) => `<button data-ph="${i}" aria-label="Фото ${i + 1}" aria-current="${i === 0}"><img src="${src(p[0])}" style="object-position:${p[1]}" alt=""></button>`).join('') : '';
+    <h2 id="sibsTitle">${T('sibs')}</h2>
+    <div class="sibs">${sibs.map(x => `<button class="sib" data-car="${x.id}"><img src="${src(x.photos[0][0])}" style="object-position:${x.photos[0][1]}" alt="" loading="lazy"><div><b lang="en">${x.model}</b><span class="num">${x.year} · ${fmt(x.km)} ${T('km')} · ${fmt(x.price)} ₼</span><em class="num">${delta(x)}</em></div></button>`).join('')}</div>
+    <p class="disc">${T('disc')}</p>`;
+  thumbs.innerHTML = c.photos.length > 1 ? c.photos.map((p, i) => `<button data-ph="${i}" aria-label="${T('Photo')} ${i + 1}" aria-current="${i === 0}"><img src="${src(p[0])}" style="object-position:${p[1]}" alt=""></button>`).join('') : '';
 }
 side.addEventListener('click', e => {
   const s = e.target.closest('.sib'); if (s) switchCar(CARS.find(x => x.id === s.dataset.car));
@@ -813,13 +918,13 @@ async function switchCar(c) {
 /* ============================ BOOKING ============================ */
 const drawer = $('#drawer'), form = $('#bookForm');
 let lastFocus = null, pickDay = null, pickTime = null;
-$('#fCar').innerHTML = BRANDS.map(b => `<optgroup label="${b.name}">${b.cars.map(c => `<option value="${c.id}">${b.name} ${c.model}, ${c.year}${c.hold ? ' (бронь)' : ''}</option>`).join('')}</optgroup>`).join('');
+$('#fCar').innerHTML = BRANDS.map(b => `<optgroup label="${b.name}">${b.cars.map(c => `<option value="${c.id}">${b.name} ${c.model}, ${c.year}${c.hold ? T('f.hold') : ''}</option>`).join('')}</optgroup>`).join('');
 function buildSlots() {
-  const days = [], d = new Date(); const W = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const days = [], d = new Date(); const W = LANG === 'az' ? ['B.', 'B.e.', 'Ç.a.', 'Ç.', 'C.a.', 'C.', 'Ş.'] : ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
   for (let i = 1; days.length < 5; i++) { const x = new Date(d); x.setDate(d.getDate() + i); days.push(x); }
   $('#fDay').innerHTML = days.map((x, i) => `<button type="button" data-day="${i}" aria-pressed="${i === 0}">${W[x.getDay()]}, ${x.getDate()}.${String(x.getMonth() + 1).padStart(2, '0')}</button>`).join('');
   pickDay = $('#fDay button').textContent;
-  $('#fTime').innerHTML = ['10:00', '12:00', '14:00', '16:00', '18:00'].map((t, i) => `<button type="button" data-time="${t}" aria-pressed="${i === 1}" ${i === 3 ? 'disabled title="Занято"' : ''}>${t}</button>`).join('');
+  $('#fTime').innerHTML = ['10:00', '12:00', '14:00', '16:00', '18:00'].map((t, i) => `<button type="button" data-time="${t}" aria-pressed="${i === 1}" ${i === 3 ? `disabled title="${T('f.busy')}"` : ''}>${t}</button>`).join('');
   pickTime = '12:00';
 }
 ['#fDay', '#fTime'].forEach(sel => $(sel).addEventListener('click', e => {
@@ -842,7 +947,7 @@ form.addEventListener('submit', e => {
   if (phone.length < 9) { $('#fldPhone').classList.add('err'); form.phone.focus(); return; }
   $('#fldPhone').classList.remove('err');
   const c = CARS.find(x => x.id === $('#fCar').value);
-  $('#doneText').textContent = `${brandOf(c).name} ${c.model} — ${pickDay}, ${pickTime}. В настоящем салоне менеджер написал бы вам в WhatsApp. Это демо, заявка никуда не ушла.`;
+  $('#doneText').textContent = T('f.doneText', { car: `${brandOf(c).name} ${c.model}`, day: pickDay, time: pickTime });
   form.hidden = true; $('#done').hidden = false;
 });
 form.phone.addEventListener('input', () => $('#fldPhone').classList.remove('err'));
@@ -877,7 +982,7 @@ document.addEventListener('keydown', e => {
   }
 });
 addEventListener('resize', () => { layout(); if (mode === 'row') Object.assign(cam, rowView(curRow)); if (mode === 'car' || mode === 'diving') Object.assign(cam, diveView(cur)); kick(); });
-if (matchMedia('(hover: none)').matches) $('#hintText').textContent = 'Нажмите на машину — подойдёте ближе';
+$('#hintText').textContent = matchMedia('(hover: none)').matches ? T('hint.touch') : T('hint');
 
 /* ============================ BOOT ============================ */
 layout(); Object.assign(cam, baseView());

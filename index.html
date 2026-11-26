@@ -519,10 +519,10 @@
             <span class="phone__badge"><i aria-hidden="true"></i><span data-i18n="demo.badge">Живой пример</span></span>
             <div class="phone__screen">
               <iframe id="demoFrame" data-i18n-attr="title:demo.frame" title="Пример сайта: автосалон SIRA"></iframe>
-              <a class="phone__tap js-demo" href="work/sira/" target="_blank" rel="noopener" data-i18n-attr="aria-label:demo.open" aria-label="Открыть пример целиком"></a>
+              <a class="phone__tap js-demo" href="work/sira/" data-work="sira" target="_blank" rel="noopener" data-i18n-attr="aria-label:demo.open" aria-label="Открыть пример целиком"></a>
             </div>
           </div>
-          <a class="demo-link js-demo" href="work/sira/" target="_blank" rel="noopener"><span data-i18n="demo.open">Открыть пример целиком</span> <span aria-hidden="true">↗</span></a>
+          <a class="demo-link js-demo" href="work/sira/" data-work="sira" target="_blank" rel="noopener"><span data-i18n="demo.open">Открыть пример целиком</span> <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -649,7 +649,7 @@
               <li data-i18n="p3d.f4">Заявка на просмотр или осмотр</li>
               <li data-i18n="p3d.f5">Работает и на телефоне</li>
             </ul>
-            <p class="plan3d__ex"><span data-i18n="p3d.ex">Примеры:</span> <a href="work/solara/" target="_blank" rel="noopener">SOLARA ↗</a> <a href="work/sira/" target="_blank" rel="noopener">SIRA ↗</a></p>
+            <p class="plan3d__ex"><span data-i18n="p3d.ex">Примеры:</span> <a href="work/solara/" data-work="solara" target="_blank" rel="noopener">SOLARA ↗</a> <a href="work/sira/" data-work="sira" target="_blank" rel="noopener">SIRA ↗</a></p>
             <a class="btn btn--accent" href="#contact" data-pkg="3d" data-i18n="p3d.b">Обсудить 3D-сайт</a>
           </div>
           <div class="plan3d__shot"><img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy"></div>
@@ -686,7 +686,7 @@
         </div>
         <div class="works">
           <article class="work reveal">
-            <a class="work__shot" href="work/solara/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <a class="work__shot" href="work/solara/" data-work="solara" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <div class="browser">
                 <div class="browser__bar"><i></i><i></i><i></i></div>
                 <img src="work/solara/preview.jpg" data-i18n-attr="alt:work.solara.alt" alt="Главный экран сайта жилого комплекса SOLARA" width="1440" height="900" loading="lazy">
@@ -696,11 +696,11 @@
               <span class="tag" data-i18n="work.tag">Демо-проект</span>
               <h3 data-i18n="work.solara.t">SOLARA — жилой комплекс в Баку</h3>
               <p data-i18n="work.solara.d">Наводите на этаж башни, открывайте 3D-планировку и заглядывайте в каждую комнату.</p>
-              <a class="link" href="work/solara/" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
+              <a class="link" href="work/solara/" data-work="solara" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="work reveal" style="--d:1">
-            <a class="work__shot" href="work/sira/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <a class="work__shot" href="work/sira/" data-work="sira" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <div class="browser">
                 <div class="browser__bar"><i></i><i></i><i></i></div>
                 <img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy">
@@ -710,7 +710,7 @@
               <span class="tag" data-i18n="work.tag">Демо-проект</span>
               <h3 data-i18n="work.sira.t">SIRA — автосалон премиум с пробегом</h3>
               <p data-i18n="work.sira.d">Стоянка в 3D: марки стоят рядами, у машины загораются фары, а по клику открываются фото, история и цена.</p>
-              <a class="link" href="work/sira/" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
+              <a class="link" href="work/sira/" data-work="sira" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           <article class="work work--next reveal" style="--d:2">
@@ -1214,7 +1214,8 @@
       return s;
     }
 
-    function demoUrl() { return "work/sira/"; }
+    function demoLang() { return lang === "ru" ? "ru" : "az"; }
+    function demoUrl() { return "work/sira/?lang=" + demoLang(); }
 
     function setLang(next, remember) {
       lang = LANGS.includes(next) ? next : "az";
@@ -1242,6 +1243,7 @@
       // Пример сайта в телефоне — на том же языке. replace(), чтобы не засорять историю «Назад»
       const url = demoUrl();
       document.querySelectorAll(".js-demo").forEach(a => a.setAttribute("href", url));
+      document.querySelectorAll("[data-work]").forEach(a => a.setAttribute("href", "work/" + a.dataset.work + "/?lang=" + demoLang()));
       const frame = document.getElementById("demoFrame");
       if (!frame.getAttribute("src")) {
         frame.setAttribute("src", url);              // первая загрузка
