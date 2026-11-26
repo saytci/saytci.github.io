@@ -289,6 +289,31 @@
       background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232952ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
     }
 
+    .plan3d {
+      margin-top: 28px; display: grid; overflow: hidden;
+      background: var(--ink); color: #fff; border-radius: 24px;
+    }
+    @media (min-width: 900px) { .plan3d { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+    .plan3d__body { display: flex; flex-direction: column; padding: 30px 28px; }
+    @media (min-width: 900px) { .plan3d__body { padding: 40px 40px 36px; } }
+    .plan3d__tag {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1);
+      font-size: 12px; font-weight: 600; letter-spacing: .02em;
+    }
+    .plan3d__tag i { width: 7px; height: 7px; border-radius: 50%; background: #f2d335; }
+    .plan3d .plan__name { margin-top: 18px; }
+    .plan3d .plan__desc { color: rgba(255, 255, 255, .72); min-height: 0; max-width: 40ch; }
+    .plan3d .plan__price { margin: 20px 0 22px; }
+    .plan3d .plan__price span { margin: 0 4px 0 0; }
+    .plan3d .plan__list li::before { background-color: rgba(255, 255, 255, .12); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+    .plan3d__ex { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 24px; font-size: 14px; color: rgba(255, 255, 255, .72); }
+    .plan3d__ex a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
+    .plan3d .btn--accent { align-self: flex-start; }
+    .plan3d__shot { position: relative; min-height: 260px; background: #0b0c0f; }
+    .plan3d__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 84% 50%; }
+    .plan3d__shot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); border-radius: inherit; pointer-events: none; }
+
     .extras {
       margin-top: 16px; display: grid; gap: 32px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
@@ -611,6 +636,25 @@
           </article>
         </div>
 
+        <article class="plan3d reveal" id="plan-3d">
+          <div class="plan3d__body">
+            <span class="plan3d__tag"><i aria-hidden="true"></i><span data-i18n="p3d.tag">Отдельный формат</span></span>
+            <h3 class="plan__name" data-i18n="p3d.name">3D-сайт</h3>
+            <p class="plan__desc" data-i18n="p3d.d">Вместо обычной страницы — сцена, по которой клиент «ходит»: здание, стоянка или шоурум.</p>
+            <p class="plan__price"><span>$</span>2000</p>
+            <ul class="plan__list">
+              <li data-i18n="p3d.f1">3D-сцена под ваш объект: дом, этажи, ряды машин</li>
+              <li data-i18n="p3d.f2">Плавный «пролёт камеры» к выбранному объекту</li>
+              <li data-i18n="p3d.f3">Карточки с ценой, характеристиками и фото</li>
+              <li data-i18n="p3d.f4">Заявка на просмотр или осмотр</li>
+              <li data-i18n="p3d.f5">Работает и на телефоне</li>
+            </ul>
+            <p class="plan3d__ex"><span data-i18n="p3d.ex">Примеры:</span> <a href="work/solara/" target="_blank" rel="noopener">SOLARA ↗</a> <a href="work/sira/" target="_blank" rel="noopener">SIRA ↗</a></p>
+            <a class="btn btn--accent" href="#contact" data-pkg="3d" data-i18n="p3d.b">Обсудить 3D-сайт</a>
+          </div>
+          <div class="plan3d__shot"><img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy"></div>
+        </article>
+
         <div class="extras reveal">
           <div>
             <h3 data-i18n="add.title">Отдельно</h3>
@@ -771,6 +815,7 @@
               <option value="mini">Mini — 150 ₼</option>
               <option value="standard">Standard — 250 ₼</option>
               <option value="max">Max — 400 ₼</option>
+              <option value="3d" data-i18n="p3d.opt">3D-сайт — $2000</option>
             </select>
           </div>
           <div class="field">
@@ -940,6 +985,21 @@
         az: "Əvvəlcə pulsuz nümunə. Yalnız bəyənsəniz ödəyirsiniz.",
         en: "A free sample first. You only pay if you like it."
       },
+      "p3d.tag": { ru: "Отдельный формат", az: "Ayrıca format", en: "A separate format" },
+      "p3d.name": { ru: "3D-сайт", az: "3D sayt", en: "3D website" },
+      "p3d.d": {
+        ru: "Вместо обычной страницы — сцена, по которой клиент «ходит»: здание, стоянка или шоурум.",
+        az: "Adi səhifə əvəzinə müştərinin \"gəzdiyi\" səhnə: bina, dayanacaq və ya şourum.",
+        en: "Instead of a plain page, a scene your client walks through: a building, a car lot or a showroom."
+      },
+      "p3d.f1": { ru: "3D-сцена под ваш объект: дом, этажи, ряды машин", az: "Obyektinizə uyğun 3D səhnə: bina, mərtəbələr, maşın cərgələri", en: "A 3D scene of your place: building, floors, rows of cars" },
+      "p3d.f2": { ru: "Плавный «пролёт камеры» к выбранному объекту", az: "Seçilmiş obyektə hamar \"kamera uçuşu\"", en: "A smooth camera fly-in to whatever the client picks" },
+      "p3d.f3": { ru: "Карточки с ценой, характеристиками и фото", az: "Qiymət, xüsusiyyətlər və fotolarla kartlar", en: "Cards with price, specs and photos" },
+      "p3d.f4": { ru: "Заявка на просмотр или осмотр", az: "Baxışa yazılma forması", en: "A request form for a viewing" },
+      "p3d.f5": { ru: "Работает и на телефоне", az: "Telefonda da işləyir", en: "Works on phones too" },
+      "p3d.ex": { ru: "Примеры:", az: "Nümunələr:", en: "Examples:" },
+      "p3d.b": { ru: "Обсудить 3D-сайт", az: "3D saytı müzakirə edək", en: "Discuss a 3D website" },
+      "p3d.opt": { ru: "3D-сайт — $2000", az: "3D sayt — $2000", en: "3D website — $2000" },
       "pkg.hot": { ru: "Рекомендую", az: "Tövsiyə edirəm", en: "Recommended" },
       "pkg.choose": { ru: "Выбрать", az: "Seçin", en: "Choose" },
       "pkg.mini.d": { ru: "Чтобы просто быть в интернете", az: "Sadəcə internetdə olmaq üçün", en: "To simply be online" },
