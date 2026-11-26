@@ -304,7 +304,7 @@
 
     /* Работы */
     .works { display: grid; gap: 16px; }
-    @media (min-width: 900px) { .works { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+    @media (min-width: 900px) { .works { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .work--next { grid-column: 1 / -1; } }
     .work {
       display: flex; flex-direction: column; overflow: hidden;
       background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
@@ -493,11 +493,11 @@
           <div class="phone">
             <span class="phone__badge"><i aria-hidden="true"></i><span data-i18n="demo.badge">Живой пример</span></span>
             <div class="phone__screen">
-              <iframe id="demoFrame" data-i18n-attr="title:demo.frame" title="Пример сайта: ресторан Obed"></iframe>
-              <a class="phone__tap js-demo" href="work/obed/index.html?lang=ru" target="_blank" rel="noopener" data-i18n-attr="aria-label:demo.open" aria-label="Открыть пример целиком"></a>
+              <iframe id="demoFrame" data-i18n-attr="title:demo.frame" title="Пример сайта: автосалон SIRA"></iframe>
+              <a class="phone__tap js-demo" href="work/sira/" target="_blank" rel="noopener" data-i18n-attr="aria-label:demo.open" aria-label="Открыть пример целиком"></a>
             </div>
           </div>
-          <a class="demo-link js-demo" href="work/obed/index.html?lang=ru" target="_blank" rel="noopener"><span data-i18n="demo.open">Открыть пример целиком</span> <span aria-hidden="true">↗</span></a>
+          <a class="demo-link js-demo" href="work/sira/" target="_blank" rel="noopener"><span data-i18n="demo.open">Открыть пример целиком</span> <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -642,20 +642,34 @@
         </div>
         <div class="works">
           <article class="work reveal">
-            <a class="work__shot js-demo" href="work/obed/index.html?lang=ru" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <a class="work__shot" href="work/solara/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <div class="browser">
                 <div class="browser__bar"><i></i><i></i><i></i></div>
-                <img src="work/obed/preview-ru.jpg" data-i18n-attr="src:work.img,alt:work.alt" alt="Главный экран сайта ресторана Obed" width="1440" height="900" loading="lazy">
+                <img src="work/solara/preview.jpg" data-i18n-attr="alt:work.solara.alt" alt="Главный экран сайта жилого комплекса SOLARA" width="1440" height="900" loading="lazy">
               </div>
             </a>
             <div class="work__body">
               <span class="tag" data-i18n="work.tag">Демо-проект</span>
-              <h3 data-i18n="work.obed.t">Obed — ресторан в Баку</h3>
-              <p data-i18n="work.obed.d">Меню, онлайн-бронь столика, карта и часы работы. Три языка и тёмный дизайн.</p>
-              <a class="link js-demo" href="work/obed/index.html?lang=ru" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
+              <h3 data-i18n="work.solara.t">SOLARA — жилой комплекс в Баку</h3>
+              <p data-i18n="work.solara.d">Наводите на этаж башни, открывайте 3D-планировку и заглядывайте в каждую комнату.</p>
+              <a class="link" href="work/solara/" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
-          <article class="work work--next reveal" style="--d:1">
+          <article class="work reveal" style="--d:1">
+            <a class="work__shot" href="work/sira/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              <div class="browser">
+                <div class="browser__bar"><i></i><i></i><i></i></div>
+                <img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy">
+              </div>
+            </a>
+            <div class="work__body">
+              <span class="tag" data-i18n="work.tag">Демо-проект</span>
+              <h3 data-i18n="work.sira.t">SIRA — автосалон премиум с пробегом</h3>
+              <p data-i18n="work.sira.d">Стоянка в 3D: марки стоят рядами, у машины загораются фары, а по клику открываются фото, история и цена.</p>
+              <a class="link" href="work/sira/" target="_blank" rel="noopener"><span data-i18n="work.open">Открыть сайт</span> <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="work work--next reveal" style="--d:2">
             <h3 data-i18n="work.next.t">Здесь может быть ваш бизнес</h3>
             <p data-i18n="work.next.d">Пришлите ссылку на ваш Instagram или Google Maps — за 1–2 дня сделаю бесплатный пример.</p>
             <a class="btn btn--accent" href="#contact" data-i18n="work.next.b">Хочу пример</a>
@@ -831,7 +845,7 @@
       "fact3.v": { ru: "от 150\u00a0₼", az: "150\u00a0₼-\u2060dan", en: "from 150\u00a0₼" },
       "fact3.l": { ru: "цена сайта", az: "sayt qiyməti", en: "per website" },
       "demo.badge": { ru: "Живой пример", az: "Canlı nümunə", en: "Live demo" },
-      "demo.frame": { ru: "Пример сайта: ресторан Obed", az: "Sayt nümunəsi: Obed restoranı", en: "Website sample: Obed restaurant" },
+      "demo.frame": { ru: "Пример сайта: автосалон SIRA", az: "Sayt nümunəsi: SIRA avtosalonu", en: "Website sample: SIRA car dealership" },
       "demo.open": { ru: "Открыть пример целиком", az: "Nümunəni tam açın", en: "Open the full demo" },
 
       "who.title": { ru: "Для кого", az: "Kimlər üçün", en: "Who it’s for" },
@@ -978,22 +992,32 @@
 
       "work.title": { ru: "Работы", az: "İşlər", en: "Work" },
       "work.lead": {
-        ru: "Пока это демо-проект: так может выглядеть и ваш сайт.",
-        az: "Hələlik bu, demo layihədir: sizin saytınız da belə görünə bilər.",
-        en: "For now it’s a demo project: this is how your site could look."
-      },
-      "work.img": { ru: "work/obed/preview-ru.jpg", az: "work/obed/preview-az.jpg", en: "work/obed/preview-en.jpg" },
-      "work.alt": {
-        ru: "Главный экран сайта ресторана Obed",
-        az: "Obed restoranı saytının əsas ekranı",
-        en: "Home screen of the Obed restaurant website"
+        ru: "Демо-проекты: так может выглядеть и ваш сайт.",
+        az: "Demo layihələr: sizin saytınız da belə görünə bilər.",
+        en: "Demo projects: this is how your site could look."
       },
       "work.tag": { ru: "Демо-проект", az: "Demo layihə", en: "Demo project" },
-      "work.obed.t": { ru: "Obed — ресторан в Баку", az: "Obed — Bakıda restoran", en: "Obed — a restaurant in Baku" },
-      "work.obed.d": {
-        ru: "Меню, онлайн-бронь столика, карта и часы работы. Три языка и тёмный дизайн.",
-        az: "Menyu, onlayn masa rezervi, xəritə və iş saatları. Üç dil və tünd dizayn.",
-        en: "Menu, online table booking, map and opening hours. Three languages and a dark design."
+      "work.solara.t": { ru: "SOLARA — жилой комплекс в Баку", az: "SOLARA — Bakıda yaşayış kompleksi", en: "SOLARA — a residential tower in Baku" },
+      "work.solara.d": {
+        ru: "Наводите на этаж башни, открывайте 3D-планировку и заглядывайте в каждую комнату.",
+        az: "Qüllənin mərtəbəsini seçin, 3D planı açın və hər otağa baxın.",
+        en: "Pick a floor of the tower, open the 3D floor plan and look into every room."
+      },
+      "work.solara.alt": {
+        ru: "Главный экран сайта жилого комплекса SOLARA",
+        az: "SOLARA yaşayış kompleksi saytının əsas ekranı",
+        en: "Home screen of the SOLARA residential tower website"
+      },
+      "work.sira.t": { ru: "SIRA — автосалон премиум с пробегом", az: "SIRA — yürüşlü premium avtosalon", en: "SIRA — a used premium car dealer" },
+      "work.sira.d": {
+        ru: "Стоянка в 3D: марки стоят рядами, у машины загораются фары, а по клику открываются фото, история и цена.",
+        az: "3D avtodayanacaq: markalar cərgə ilə durur, maşının farları yanır, kliklə foto, tarixçə və qiymət açılır.",
+        en: "A 3D car lot: brands park in rows, headlights switch on, and a click opens photos, history and price."
+      },
+      "work.sira.alt": {
+        ru: "Главный экран сайта автосалона SIRA: стоянка с машинами",
+        az: "SIRA avtosalonu saytının əsas ekranı: maşınlarla dayanacaq",
+        en: "Home screen of the SIRA dealership website: a lot full of cars"
       },
       "work.open": { ru: "Открыть сайт", az: "Saytı açın", en: "Open the site" },
       "work.next.t": { ru: "Здесь может быть ваш бизнес", az: "Burada sizin biznesiniz ola bilər", en: "Your business could be next" },
@@ -1130,7 +1154,7 @@
       return s;
     }
 
-    function demoUrl() { return "work/obed/index.html?lang=" + lang; }
+    function demoUrl() { return "work/sira/"; }
 
     function setLang(next, remember) {
       lang = LANGS.includes(next) ? next : "az";
@@ -1161,7 +1185,7 @@
       const frame = document.getElementById("demoFrame");
       if (!frame.getAttribute("src")) {
         frame.setAttribute("src", url);              // первая загрузка
-      } else if (frame.dataset.lang !== lang) {
+      } else if (frame.getAttribute("src") !== url) {
         try { frame.contentWindow.location.replace(new URL(url, location.href).href); }
         catch (e) { frame.setAttribute("src", url); }
       }

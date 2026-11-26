@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIRA — премиум с пробегом, Баку</title>
+<meta name="description" content="SIRA — стоянка премиальных автомобилей с пробегом в Баку. Демо-проект: пройдитесь по рядам, сравните соседей и откройте историю каждой машины.">
+<meta name="theme-color" content="#121418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@500;600;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --asphalt:#121418;
+  --asphalt-2:#1a1d22;
+  --asphalt-3:#252930;
+  --paint:#ece7da;
+  --paint-2:rgba(236,231,218,.72);
+  --paint-3:rgba(236,231,218,.5);
+  --line:rgba(236,231,218,.16);
+  --line-2:rgba(236,231,218,.3);
+  --sodium:#ffb547;
+  --curb:#f2d335;
+  --cone:#ff7a1a;
+  --ok:#9fd8a8;
+  --cond:'Fira Sans Extra Condensed',system-ui,sans-serif;
+  --sans:'Onest',system-ui,-apple-system,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--asphalt);color:var(--paint);font-family:var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--curb)}
+::selection{background:var(--curb);color:var(--asphalt)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--curb);outline-offset:3px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+* {scrollbar-width:thin;scrollbar-color:var(--asphalt-3) transparent}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--asphalt-3);border-radius:8px}
+
+/* ------- buttons: painted bay outlines; one solid curb-yellow action ------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 20px;font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s}
+.btn-go{background:var(--curb);color:var(--asphalt)}
+.btn-go:hover{background:#ffe35a}
+.btn-line{border:2px solid var(--line-2);color:var(--paint)}
+.btn-line:hover{border-color:var(--paint)}
+.btn-ghost{color:var(--paint-2);padding:0 4px}
+.btn-ghost:hover{color:var(--paint)}
+
+/* ------- HUD ------- */
+.hud{position:fixed;z-index:20;pointer-events:none}
+.hud>*{pointer-events:auto}
+.top{inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:20px 28px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.logo b{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.08em;line-height:1}
+.logo span{font-size:12px;color:var(--paint-2);line-height:1.3;border-left:1px solid var(--line-2);padding-left:12px}
+.ui-hide .lot-ui,.row-mode .brands,.row-mode .note{opacity:0;pointer-events:none}
+.brands,.note{transition:opacity .4s ease}
+.lot-ui{transition:opacity .4s ease}
+
+.intro{position:fixed;left:28px;bottom:28px;z-index:15;max-width:400px;pointer-events:none}
+.intro h1{font-family:var(--cond);font-weight:800;font-size:clamp(36px,3.6vw,54px);line-height:.92;letter-spacing:-.005em;text-transform:uppercase;text-wrap:balance}
+.intro h1 em{font-style:normal;color:var(--paint-2)}
+.intro p{margin-top:14px;font-size:15px;line-height:1.55;color:var(--paint-2);max-width:42ch}
+.hint{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--paint)}
+.hint svg{width:20px;height:20px;color:var(--paint)}
+
+.brands{position:fixed;right:28px;bottom:28px;z-index:15;display:flex;gap:8px;align-items:stretch}
+.brands button{display:flex;flex-direction:column;justify-content:center;min-width:92px;height:62px;padding:0 14px;border:2px solid var(--line-2);text-align:left;transition:border-color .2s,background .2s}
+.brands button b{font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.brands button span{font-size:12px;color:var(--paint-3)}
+.brands button:hover{border-color:var(--paint)}
+.brands button[aria-pressed="true"]{border-color:var(--paint);background:rgba(236,231,218,.1)}
+.brands button[aria-pressed="true"] span{color:var(--paint)}
+.note{position:fixed;right:28px;bottom:8px;z-index:15;font-size:12px;color:var(--paint-3)}
+
+/* ------- lot scene ------- */
+#lot{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 40%,#16191e 0%,#0c0d10 70%,#08090b 100%);overflow:hidden}
+#pv{position:absolute;left:0;top:0;width:0;height:0;perspective:3600px}
+#iso{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#plan{position:absolute;left:0;top:0;width:1340px;height:900px;transform-style:preserve-3d}
+.floor{position:absolute;left:-260px;top:-260px;width:1860px;height:1420px;pointer-events:none;
+  background-color:#111316;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),var(--pools);}
+.floor::after{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,transparent 72%,#0b0c0f 100%)}
+.paint{position:absolute;left:0;top:0;width:1340px;height:900px;pointer-events:none;transform:translateZ(.4px);overflow:visible}
+.paint text{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:800;fill:#ece7da}
+.row-glow{position:absolute;border:4px solid var(--paint);opacity:0;transform:translateZ(.8px);transition:opacity .5s ease;pointer-events:none}
+.row-glow.on{opacity:.9}
+.bay{position:absolute;transform:translateZ(1px);pointer-events:auto;cursor:pointer}
+.box{position:absolute;transform-style:preserve-3d;pointer-events:none;--c:#888}
+.f{position:absolute;transform-origin:0 0}
+.fn,.fs{transform:rotateX(90deg)}
+.fw,.fe{transform:rotateY(-90deg)}
+.ft{background:var(--c)}
+.fs{background:color-mix(in srgb,var(--c) 82%,#000)}
+.fn{background:color-mix(in srgb,var(--c) 70%,#000)}
+.fw{background:color-mix(in srgb,var(--c) 64%,#000)}
+.fe{background:color-mix(in srgb,var(--c) 76%,#000)}
+.car{position:absolute;transform-style:preserve-3d;pointer-events:none}
+.car .sh{position:absolute;inset:-16px -14px;background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,0));transform:translateZ(.6px)}
+.car .beam{position:absolute;left:-40px;top:100%;width:160px;height:250px;background:radial-gradient(5px 120px at 32% 0%,rgba(255,248,230,.75),rgba(255,248,230,0)),radial-gradient(5px 120px at 68% 0%,rgba(255,248,230,.75),rgba(255,248,230,0)),radial-gradient(60% 90% at 50% 0%,rgba(255,244,214,.45),rgba(255,244,214,0) 72%);transform:translateZ(.7px);opacity:0;transition:opacity .45s ease}
+.car.on .beam{opacity:1}
+.body .ft{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 86%,#000),color-mix(in srgb,var(--c) 100%,#fff 10%) 45%,color-mix(in srgb,var(--c) 88%,#000))}
+.cabin .fe,.cabin .fw{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000) 0 9%,#07090d 9% 46%,color-mix(in srgb,var(--c) 70%,#000) 46% 52%,#07090d 52% 91%,color-mix(in srgb,var(--c) 70%,#000) 91%)}
+.cabin .fs,.cabin .fn{background:linear-gradient(160deg,#2c3644 0%,#0a0d12 55%,#05070a 100%)}
+.cabin .ft{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 80%,#000),var(--c) 50%,color-mix(in srgb,var(--c) 82%,#000))}
+.cabin.pano .ft{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 80%,#000) 0 14%,#0b0e13 14% 86%,color-mix(in srgb,var(--c) 82%,#000) 86%)}
+.wheel .f{background:#0a0a0c!important}
+.lights{position:absolute;inset:0;pointer-events:none}
+.lights i{position:absolute;bottom:5px;width:22%;height:5px;background:#d9dde3;transition:background .3s,box-shadow .3s}
+.lights i:first-child{left:6%}.lights i:last-child{right:6%}
+.car.on .lights i{background:#fffaf0;box-shadow:0 0 12px 3px rgba(255,244,214,.9)}
+.tails i{background:#7a1414}
+.car.on .tails i{background:#ff2d2d;box-shadow:0 0 10px 2px rgba(255,45,45,.7)}
+.glass .f{background:rgba(255,196,120,.18)!important;border:1px solid rgba(255,214,150,.4)}
+.glass .ft{background:#1b1e24!important}
+
+/* tag */
+#tag{position:fixed;left:0;top:0;z-index:18;min-width:230px;padding:12px 14px;background:var(--asphalt);border:2px solid var(--paint);pointer-events:none;opacity:0;transition:opacity .18s ease}
+#tag.on{opacity:1}
+#tag.touch{pointer-events:auto}
+#tag::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:22px;background:var(--paint);transform:translateX(-1px)}
+#tag b{display:block;font-family:var(--cond);font-weight:800;font-size:24px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+#tag .meta{margin-top:6px;font-size:13px;color:var(--paint-2)}
+#tag .price{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+#tag .price strong{font-family:var(--cond);font-weight:700;font-size:22px;color:var(--paint)}
+#tag .st{font-size:12px;color:var(--ok)}
+#tag .st.hold{color:var(--cone)}
+#tag .go{display:none;margin-top:10px;width:100%;height:40px}
+#tag.touch .go{display:flex}
+
+/* compare strip (row view) */
+#strip{position:fixed;left:50%;bottom:24px;z-index:16;transform:translate(-50%,20px);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .5s var(--out)}
+#strip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#strip .back{align-self:stretch;flex-direction:column;gap:4px;height:auto;min-width:96px;font-size:14px}
+.cmp{width:232px;padding:14px 16px;background:var(--asphalt);border:2px solid var(--line-2);text-align:left;transition:border-color .2s}
+.cmp:hover,.cmp.hot{border-color:var(--paint)}
+.cmp b{display:block;font-family:var(--cond);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1}
+.cmp dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:13px}
+.cmp dt{color:var(--paint-3)}
+.cmp dd{text-align:right}
+.cmp .p{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-family:var(--cond);font-weight:700;font-size:20px;color:var(--paint)}
+.cmp .p svg{color:var(--paint)}
+.cmp .lo{color:var(--ok);font-family:var(--sans);font-size:12px;font-weight:600}
+
+/* ------- car sheet ------- */
+#sheet{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(380px,1fr);background:var(--asphalt);opacity:0;visibility:hidden}
+#sheet.on{visibility:visible}
+.photo{position:relative;overflow:hidden;background:#0b0c0e}
+.photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.photo>img.on{opacity:1}
+.photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.55),rgba(10,11,13,0) 22%,rgba(10,11,13,0) 70%,rgba(10,11,13,.7));pointer-events:none}
+.photo .back{position:absolute;left:24px;top:22px;z-index:2;background:var(--asphalt)}
+.thumbs{position:absolute;left:24px;bottom:22px;z-index:2;display:flex;gap:8px}
+.thumbs button{width:84px;height:56px;border:2px solid var(--line-2);overflow:hidden;opacity:.75;transition:opacity .2s,border-color .2s}
+.thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button[aria-current="true"],.thumbs button:hover{opacity:1;border-color:var(--paint)}
+.credit{position:absolute;right:16px;bottom:10px;z-index:2;font-size:12px;color:rgba(236,231,218,.55)}
+.side{overflow:auto;padding:30px 36px 40px;border-left:2px solid var(--line)}
+.side h1{font-family:var(--cond);font-weight:800;font-size:clamp(40px,3.8vw,62px);text-wrap:balance;line-height:.9;text-transform:uppercase;letter-spacing:-.005em}
+.side h1 span{color:var(--paint-2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--paint-2)}
+.facts b{color:var(--paint);font-weight:600}
+.pricebox{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:26px;padding:18px 0;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.pricebox strong{font-family:var(--cond);font-weight:800;font-size:46px;line-height:.9;color:var(--paint)}
+.pricebox small{display:block;margin-top:6px;font-size:13px;color:var(--paint-3)}
+.status{font-size:13px;font-weight:600;color:var(--ok);display:flex;align-items:center;gap:8px;text-align:right}
+.status i{width:8px;height:8px;background:currentColor}
+.status.hold{color:var(--cone)}
+.actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}
+.side h2{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.02em;margin:38px 0 12px}
+.specs{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--line)}
+.specs div{padding:11px 0;border-bottom:2px solid var(--line)}
+.specs div:nth-child(odd){padding-right:16px}
+.specs dt{font-size:12px;color:var(--paint-3)}
+.specs dd{font-size:15px;margin-top:2px}
+.log{list-style:none;position:relative}
+.log li{position:relative;display:grid;grid-template-columns:76px 1fr;gap:4px 14px;padding:0 0 18px 22px}
+.log li::before{content:'';position:absolute;left:3px;top:6px;width:8px;height:8px;background:var(--paint)}
+.log li::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:2px;background:repeating-linear-gradient(var(--line-2) 0 6px,transparent 6px 12px)}
+.log li:last-child::after{display:none}
+.log time{font-size:13px;color:var(--paint-2)}
+.log p{font-size:14.5px;line-height:1.45}
+.log small{grid-column:2;font-size:12.5px;color:var(--paint-3)}
+.checks{display:grid;gap:8px;margin-top:4px}
+.checks div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.checks svg{color:var(--ok);margin-top:1px}
+.checks .warn svg{color:var(--cone)}
+.sibs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sib{display:block;text-align:left;border:2px solid var(--line-2);transition:border-color .2s}
+.sib:hover{border-color:var(--paint)}
+.sib img{display:block;width:100%;height:110px;object-fit:cover}
+.sib div{padding:10px 12px 12px}
+.sib b{display:block;font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase;line-height:1}
+.sib span{display:block;margin-top:5px;font-size:13px;color:var(--paint-2)}
+.sib em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:var(--paint-3)}
+.disc{margin-top:34px;font-size:12px;line-height:1.5;color:var(--paint-3)}
+
+/* ------- booking drawer ------- */
+#drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(6,7,9,.55);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+#drawer.on{opacity:1;visibility:visible;transition:opacity .3s ease}
+.dr{width:min(440px,100%);height:100%;overflow:auto;background:var(--asphalt);border-left:2px solid var(--line-2);padding:26px 28px 32px;transform:translateX(30px);transition:transform .45s var(--out)}
+#drawer.on .dr{transform:none}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.dr h2{font-family:var(--cond);font-weight:800;font-size:38px;line-height:.95;text-transform:uppercase}
+.dr p.sub{margin-top:8px;font-size:14px;color:var(--paint-2);line-height:1.5}
+.x{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--line-2);flex:none}
+.x:hover{border-color:var(--paint)}
+.fld{display:block;margin-top:18px}
+.fld>span{display:block;font-size:12.5px;color:var(--paint-2);margin-bottom:6px}
+.fld input,.fld select{width:100%;height:48px;padding:0 14px;background:var(--asphalt-2);border:2px solid var(--line-2);color:var(--paint);font:15px var(--sans);border-radius:0;appearance:none;-webkit-appearance:none}
+.fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ece7da' stroke-width='1.75'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--curb)}
+.fld input::placeholder{color:var(--paint-3)}
+.fld.err input{border-color:var(--cone)}
+.fld .msg{display:none;margin-top:6px;font-size:12.5px;color:var(--cone)}
+.fld.err .msg{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:40px;padding:0 12px;border:2px solid var(--line-2);font-size:13.5px;transition:border-color .2s,background .2s,color .2s}
+.chips button:hover{border-color:var(--paint)}
+.chips button[aria-pressed="true"]{border-color:var(--paint);background:rgba(236,231,218,.12)}
+.chips button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.dr .btn-go{width:100%;margin-top:24px;height:52px;font-size:19px}
+.dr small.fine{display:block;margin-top:12px;font-size:12px;color:var(--paint-3);text-align:center}
+.done{margin-top:28px;padding:20px;border:2px solid var(--paint)}
+.done b{display:block;font-family:var(--cond);font-weight:800;font-size:28px;text-transform:uppercase}
+.done p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--paint-2)}
+
+#veil{position:fixed;inset:0;z-index:25;background:var(--asphalt);opacity:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:1180px){
+  .brands button{min-width:0;padding:0 10px}
+  .brands button span{display:none}
+  .brands button{height:46px}
+  .intro{max-width:400px}
+}
+@media (max-width:860px){
+  .top{padding:14px 16px}
+  .logo span{display:none}
+  .top .btn{height:40px;padding:0 14px;font-size:15px}
+  .intro{left:16px;right:16px;top:74px;bottom:auto;max-width:none}
+  .intro h1{font-size:34px}
+  .intro p{font-size:13.5px;margin-top:8px}
+  .hint{margin-top:12px;font-size:13px}
+  .brands{left:16px;right:16px;bottom:30px;overflow-x:auto;scrollbar-width:none}
+  .brands button{flex:none}
+  .note{left:16px;right:16px;bottom:10px;white-space:nowrap}
+  .note .long{display:none}
+  .brands{bottom:34px}
+  #strip{left:0;right:0;bottom:16px;transform:translateY(20px);padding:0 16px;overflow-x:auto;scrollbar-width:none}
+  #strip.on{transform:none}
+  .cmp{flex:none;width:200px}
+  #sheet{grid-template-columns:1fr;grid-template-rows:42vh 1fr}
+  .side{padding:22px 16px 40px;border-left:0}
+  .photo .back{left:16px;top:14px}
+  .thumbs{left:16px;bottom:14px}
+  .thumbs button{width:60px;height:42px}
+  .pricebox{flex-direction:column;align-items:flex-start}
+  .status{text-align:left}
+  .pricebox strong{font-size:38px}
+  .actions{grid-template-columns:1fr}
+  .sibs{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hud top">
+  <a class="logo" href="#" data-act="home" aria-label="SIRA — на всю стоянку">
+    <svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="1" y="1" width="32" height="32" stroke="#ece7da" stroke-width="2"/><path d="M9 9v16M17 9v16M25 9v16" stroke="#ece7da" stroke-width="2.4"/></svg>
+    <b>SIRA</b><span>Премиум с пробегом<br>Баку, Хатаи</span>
+  </a>
+  <button class="btn btn-go" data-act="book">Записаться на осмотр</button>
+</header>
+
+<main id="lot" aria-label="Стоянка: 15 автомобилей">
+  <div id="pv"><div id="iso"><div id="plan"></div></div></div>
+</main>
+
+<section class="intro lot-ui" aria-labelledby="h1">
+  <h1 id="h1">15 машин <em>на&nbsp;стоянке.</em><br>Подойдите к&nbsp;любой</h1>
+  <p>Пять марок, по три модели в ряд: соседей удобно сравнивать. У каждой машины открытая история: пробег, владельцы, сервис.</p>
+  <div class="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l11 8-5 1.2 3.2 6.3-2.4 1.2-3.1-6.3L7 17.5z"/></svg><span id="hintText">Наведите — включатся фары. Нажмите — подойдёте</span></div>
+</section>
+
+<nav class="brands lot-ui" id="brands" aria-label="Ряды по маркам"></nav>
+<div class="note lot-ui">Демо-проект<span class="long">: салон, цены и истории вымышлены</span>. Фото — Unsplash</div>
+
+<div id="tag" role="status"></div>
+<div id="strip" aria-label="Сравнение моделей в ряду"></div>
+
+<section id="sheet" aria-label="Карточка автомобиля">
+  <div class="photo">
+    
+    <div class="shade"></div>
+    <button class="btn btn-line back" data-act="closeCar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На стоянку</button>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="credit">Фото: Unsplash</div>
+  </div>
+  <div class="side" id="side" tabindex="-1"></div>
+</section>
+
+<div id="veil"></div>
+
+<div id="drawer" aria-hidden="true">
+  <div class="dr" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+    <div class="dr-head">
+      <div><h2 id="drTitle">Записаться на осмотр</h2><p class="sub" id="drSub">Покажем машину на стоянке, дадим проехать и проверить на подъёмнике.</p></div>
+      <button class="x" data-act="closeBook" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form id="bookForm" novalidate>
+      <label class="fld"><span>Машина</span><select id="fCar" name="car"></select></label>
+      <label class="fld" id="fldName"><span>Как к вам обращаться</span><input name="name" autocomplete="name" placeholder="Имя"></label>
+      <label class="fld" id="fldPhone"><span>Телефон или WhatsApp</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+994 __ ___ __ __"><span class="msg">Укажите номер: по нему менеджер подтвердит время.</span></label>
+      <div class="fld"><span>День</span><div class="chips" id="fDay"></div></div>
+      <div class="fld"><span>Время</span><div class="chips" id="fTime"></div></div>
+      <button class="btn btn-go" type="submit">Записаться</button>
+      <small class="fine">Это демо: заявка никуда не отправляется.</small>
+    </form>
+    <div class="done" id="done" hidden><b>Готово</b><p id="doneText"></p></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const D = ms => reduce ? 1 : ms;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ease = { io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 4) };
+const ICON = {
+  check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  left: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+};
+const USD = 1.7;
+
+/* ============================ DATA (fictional) ============================ */
+const BRANDS = [
+  { id: 'mb', name: 'Mercedes-Benz', paint: 'MERCEDES-BENZ', row: 'A', gx: 80 },
+  { id: 'bmw', name: 'BMW', paint: 'BMW', row: 'A', gx: 490 },
+  { id: 'por', name: 'Porsche', paint: 'PORSCHE', row: 'A', gx: 900 },
+  { id: 'lex', name: 'Lexus', paint: 'LEXUS', row: 'B', gx: 80 },
+  { id: 'lr', name: 'Land Rover', paint: 'LAND ROVER', row: 'B', gx: 490 },
+];
+const ROWY = { A: 60, B: 560 };
+// shape: suv | cpe (coupe-SUV) | gt (low coupe) | box (upright)
+const CARS = [
+  { id: 'glc63', b: 'mb', model: 'GLC 63 S AMG', year: 2020, km: 58400, price: 118000, color: '#141518', colorName: 'Обсидиан, чёрный металлик', shape: 'suv', len: 188,
+    engine: '4.0 V8 битурбо', hp: 510, gear: 'АКПП, 9 ступеней', drive: 'Полный 4MATIC+', bodyType: 'Кроссовер', owners: 2, vin: 'W1N···········3172',
+    photos: [['glc63-1', '50% 64%']],
+    log: [['03.2020', 0, 'Первая регистрация, Германия'], ['09.2021', 21300, 'Плановое ТО у официального дилера'], ['11.2022', 39800, 'Замена тормозных дисков и колодок'], ['06.2024', 55100, 'Ввоз в Азербайджан, растаможен']],
+    checks: [[1, 'Юридически чистая, без залогов'], [1, 'ДТП по базам не найдено']] },
+  { id: 'gle63', b: 'mb', model: 'GLE 63 S AMG', year: 2021, km: 39200, price: 189000, color: '#e7e8ea', colorName: 'Полярный белый', shape: 'suv', len: 198, pano: 1,
+    engine: '4.0 V8 битурбо + EQ Boost', hp: 612, gear: 'АКПП, 9 ступеней', drive: 'Полный 4MATIC+', bodyType: 'Кроссовер', owners: 1, vin: 'W1N···········8840',
+    photos: [['gle63-1', '50% 60%'], ['gle63-2', '50% 60%']],
+    log: [['05.2021', 0, 'Первая регистрация, ОАЭ'], ['05.2022', 14700, 'ТО, обновление ПО мультимедиа'], ['04.2023', 27900, 'ТО, новые шины Pirelli P Zero'], ['10.2024', 38600, 'ТО перед продажей у нас']],
+    checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено'], [1, 'Сервисная книжка с отметками']] },
+  { id: 'gle43c', b: 'mb', model: 'GLE 43 AMG Coupé', year: 2018, km: 74900, price: 96000, color: '#101113', colorName: 'Чёрный', shape: 'cpe', len: 196, hold: 1,
+    engine: '3.0 V6 битурбо', hp: 390, gear: 'АКПП, 9 ступеней', drive: 'Полный 4MATIC', bodyType: 'Кроссовер-купе', owners: 2, vin: 'WDC···········1209',
+    photos: [['glecoupe-1', '58% 58%']],
+    log: [['07.2018', 0, 'Первая регистрация, Баку'], ['08.2019', 18200, 'ТО у официального дилера'], ['02.2021', 41000, 'Ремонт заднего бампера после парковки'], ['03.2024', 72300, 'ТО, замена масла в коробке']],
+    checks: [[1, 'Юридически чистая'], [0, 'Мелкий ремонт бампера в 2021 году, крашен один элемент']] },
+  { id: 'x5', b: 'bmw', model: 'X5 xDrive40i', year: 2020, km: 61300, price: 109000, color: '#2b3230', colorName: 'Тёмно-серый металлик', shape: 'suv', len: 194, pano: 1,
+    engine: '3.0 R6 турбо', hp: 340, gear: 'АКПП, 8 ступеней', drive: 'Полный xDrive', bodyType: 'Кроссовер', owners: 1, vin: 'WBA···········4821',
+    photos: [['x5-1', '50% 55%']],
+    log: [['02.2020', 0, 'Первая регистрация, Баку'], ['03.2021', 17500, 'ТО у официального дилера'], ['06.2022', 34200, 'Замена тормозных колодок'], ['09.2024', 59800, 'ТО, замена свечей']],
+    checks: [[1, 'Один владелец, салонная машина'], [1, 'ДТП по базам не найдено']] },
+  { id: 'x6m', b: 'bmw', model: 'X6 M Competition', year: 2021, km: 27800, price: 172000, color: '#1f3fa8', colorName: 'Синий Marina Bay', shape: 'cpe', len: 196,
+    engine: '4.4 V8 битурбо', hp: 625, gear: 'АКПП M Steptronic, 8 ступеней', drive: 'Полный M xDrive', bodyType: 'Кроссовер-купе', owners: 1, vin: '5YM···········0397',
+    photos: [['x6m-1', '30% 60%'], ['x6m-2', '62% 60%']],
+    log: [['04.2021', 0, 'Первая регистрация, Германия'], ['05.2022', 11200, 'ТО, керамическое покрытие кузова'], ['06.2023', 20400, 'ТО у официального дилера'], ['08.2024', 27100, 'Ввоз в Азербайджан, растаможен']],
+    checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено'], [1, 'Гарантия BMW до 04.2026']] },
+  { id: 'x7', b: 'bmw', model: 'X7 xDrive40d', year: 2023, km: 18500, price: 214000, color: '#1b1d21', colorName: 'Чёрный сапфир', shape: 'box', len: 206, pano: 1,
+    engine: '3.0 R6 дизель, мягкий гибрид', hp: 352, gear: 'АКПП, 8 ступеней', drive: 'Полный xDrive', bodyType: 'Внедорожник, 7 мест', owners: 1, vin: 'WBA···········7730',
+    photos: [['x7-1', '50% 52%']],
+    log: [['01.2023', 0, 'Первая регистрация, Баку'], ['02.2024', 12100, 'ТО у официального дилера'], ['10.2024', 18200, 'Предпродажная проверка']],
+    checks: [[1, 'Один владелец, салонная машина'], [1, 'Гарантия BMW до 01.2026']] },
+  { id: 'macan', b: 'por', model: 'Macan S', year: 2022, km: 33600, price: 112000, color: '#ebe9e4', colorName: 'Белый Carrara', shape: 'cpe', len: 182,
+    engine: '2.9 V6 битурбо', hp: 380, gear: 'Робот PDK, 7 ступеней', drive: 'Полный', bodyType: 'Кроссовер', owners: 1, vin: 'WP1···········2264',
+    photos: [['macan-1', '50% 66%']],
+    log: [['06.2022', 0, 'Первая регистрация, Баку'], ['07.2023', 15800, 'ТО у официального дилера'], ['08.2024', 32100, 'ТО, замена тормозной жидкости']],
+    checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено']] },
+  { id: 'cayenne', b: 'por', model: 'Cayenne Turbo', year: 2016, km: 96000, price: 68000, color: '#121315', colorName: 'Чёрный', shape: 'suv', len: 196,
+    engine: '4.8 V8 битурбо', hp: 520, gear: 'АКПП Tiptronic S, 8 ступеней', drive: 'Полный', bodyType: 'Кроссовер', owners: 3, vin: 'WP1···········5518',
+    photos: [['cayenne-1', '50% 42%']],
+    log: [['04.2016', 0, 'Первая регистрация, Германия'], ['05.2019', 52000, 'Замена пневмобаллонов подвески'], ['11.2022', 81400, 'ТО, замена цепи ГРМ'], ['07.2024', 94800, 'ТО, новые шины']],
+    checks: [[1, 'Юридически чистая'], [0, 'Третий владелец, пробег выше среднего']] },
+  { id: 'cayennegt', b: 'por', model: 'Cayenne Turbo GT', year: 2022, km: 14200, price: 298000, color: '#7b8384', colorName: 'Арктический серый', shape: 'cpe', len: 198,
+    engine: '4.0 V8 битурбо', hp: 640, gear: 'АКПП Tiptronic S, 8 ступеней', drive: 'Полный', bodyType: 'Кроссовер-купе', owners: 1, vin: 'WP1···········9031',
+    photos: [['cayennegt-1', '50% 60%'], ['cayennegt-2', '50% 62%'], ['cayennegt-3', '50% 45%']],
+    log: [['09.2022', 0, 'Первая регистрация, Германия'], ['10.2023', 9100, 'ТО у официального дилера'], ['06.2024', 13800, 'Ввоз в Азербайджан, растаможен']],
+    checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено'], [1, 'Керамические тормоза PCCB']] },
+  { id: 'rx', b: 'lex', model: 'RX 500h F Sport', year: 2023, km: 21000, price: 128000, color: '#eeeeec', colorName: 'Белый перламутр', shape: 'suv', len: 194, pano: 1,
+    engine: '2.4 турбо гибрид', hp: 371, gear: 'АКПП, 6 ступеней', drive: 'Полный DIRECT4', bodyType: 'Кроссовер', owners: 1, vin: 'JTJ···········6620',
+    photos: [['rx350-1', '50% 60%'], ['rx350-2', '50% 62%']],
+    log: [['03.2023', 0, 'Первая регистрация, Баку'], ['03.2024', 11800, 'ТО у официального дилера'], ['10.2024', 20600, 'ТО, замена салонного фильтра']],
+    checks: [[1, 'Один владелец, салонная машина'], [1, 'Гарантия Lexus до 03.2026']] },
+  { id: 'lx', b: 'lex', model: 'LX 570 Black Vision', year: 2019, km: 88000, price: 142000, color: '#121212', colorName: 'Чёрный', shape: 'box', len: 204, hold: 1,
+    engine: '5.7 V8', hp: 367, gear: 'АКПП, 8 ступеней', drive: 'Полный', bodyType: 'Внедорожник, 8 мест', owners: 2, vin: 'JTJ···········0148',
+    photos: [['lx570-1', '50% 62%']],
+    log: [['11.2019', 0, 'Первая регистрация, Баку'], ['12.2020', 24500, 'ТО у официального дилера'], ['04.2022', 51200, 'Замена амортизаторов'], ['08.2024', 86700, 'ТО, проверка на подъёмнике']],
+    checks: [[1, 'Юридически чистая'], [1, 'ДТП по базам не найдено']] },
+  { id: 'lc', b: 'lex', model: 'LC 500', year: 2019, km: 42000, price: 136000, color: '#46494e', colorName: 'Графит', shape: 'gt', len: 188,
+    engine: '5.0 V8 атмосферный', hp: 477, gear: 'АКПП, 10 ступеней', drive: 'Задний', bodyType: 'Купе', owners: 2, vin: 'JTH···········2375',
+    photos: [['lc500-1', '50% 60%']],
+    log: [['05.2019', 0, 'Первая регистрация, ОАЭ'], ['06.2021', 19800, 'ТО у официального дилера'], ['09.2023', 38400, 'ТО, новые шины Michelin']],
+    checks: [[1, 'Юридически чистая'], [1, 'Выезжала только летом, хранилась в гараже']] },
+  { id: 'rr', b: 'lr', model: 'Range Rover P530', year: 2023, km: 16900, price: 289000, color: '#ecedeb', colorName: 'Белый Fuji', shape: 'box', len: 206, pano: 1,
+    engine: '4.4 V8 битурбо', hp: 530, gear: 'АКПП, 8 ступеней', drive: 'Полный', bodyType: 'Внедорожник', owners: 1, vin: 'SAL···········4402',
+    photos: [['rangerover-1', '50% 60%']],
+    log: [['04.2023', 0, 'Первая регистрация, Баку'], ['05.2024', 12800, 'ТО у официального дилера'], ['10.2024', 16700, 'Предпродажная проверка']],
+    checks: [[1, 'Один владелец, салонная машина'], [1, 'Гарантия до 04.2026']] },
+  { id: 'rrs', b: 'lr', model: 'Range Rover Sport SVR', year: 2020, km: 49000, price: 138000, color: '#1f47b8', colorName: 'Синий Estoril', shape: 'suv', len: 196,
+    engine: '5.0 V8 компрессор', hp: 575, gear: 'АКПП, 8 ступеней', drive: 'Полный', bodyType: 'Внедорожник', owners: 2, vin: 'SAL···········8816',
+    photos: [['rrsport-1', '50% 66%']],
+    log: [['06.2020', 0, 'Первая регистрация, Великобритания'], ['07.2022', 28400, 'ТО, замена пневмобаллонов'], ['05.2024', 46900, 'Ввоз в Азербайджан, ТО']],
+    checks: [[1, 'Юридически чистая'], [1, 'ДТП по базам не найдено']] },
+  { id: 'def', b: 'lr', model: 'Defender 110 P400', year: 2021, km: 37500, price: 146000, color: '#2b2e2c', colorName: 'Серый Carpathian', shape: 'box', len: 196, spare: 1,
+    engine: '3.0 R6 турбо, мягкий гибрид', hp: 400, gear: 'АКПП, 8 ступеней', drive: 'Полный', bodyType: 'Внедорожник', owners: 1, vin: 'SAL···········3357',
+    photos: [['defender-1', '50% 55%']],
+    log: [['08.2021', 0, 'Первая регистрация, Баку'], ['09.2022', 14300, 'ТО у официального дилера'], ['10.2023', 26900, 'ТО, защита картера'], ['09.2024', 36800, 'ТО перед продажей']],
+    checks: [[1, 'Один владелец'], [1, 'ДТП по базам не найдено']] },
+];
+const brandOf = c => BRANDS.find(b => b.id === c.b);
+BRANDS.forEach(b => { b.cars = CARS.filter(c => c.b === b.id); });
+CARS.forEach(c => {
+  const b = brandOf(c), i = b.cars.indexOf(c);
+  c.row = b.row; c.bay = (b.row === 'A' ? 'A' : 'B') + (BRANDS.filter(x => x.row === b.row).indexOf(b) * 3 + i + 1);
+  c.cx = b.gx + i * 120 + 60; c.cy = ROWY[b.row] + 115; c.name = `${b.name} ${c.model}`;
+});
+
+/* ============================ LOT BUILD ============================ */
+const plan = $('#plan'), iso = $('#iso'), pv = $('#pv');
+function face(cls, css) { const d = el('div', 'f ' + cls); d.style.cssText = css; return d; }
+function box(parent, o) {
+  const b = el('div', 'box' + (o.cls ? ' ' + o.cls : ''));
+  b.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.d}px;--c:${o.c || '#888'};transform:translateZ(${o.z || 0}px)`;
+  const h = o.h;
+  b.append(
+    face('fn', `width:${o.w}px;height:${h}px;left:0;top:0`),
+    face('fs', `width:${o.w}px;height:${h}px;left:0;top:${o.d}px`),
+    face('fw', `width:${h}px;height:${o.d}px;left:0;top:0`),
+    face('fe', `width:${h}px;height:${o.d}px;left:${o.w}px;top:0`),
+    face('ft', `width:${o.w}px;height:${o.d}px;left:0;top:0;transform:translateZ(${h}px)${o.r ? `;border-radius:${o.r}` : ''}`)
+  );
+  parent.append(b); return b;
+}
+
+// lamp positions (lot coords) — shared by floor pools and posts
+const LAMPS = [[465, 292], [875, 292], [465, 558], [875, 558], [36, 425], [1304, 425]];
+let floorEl = null, floorPortrait = null;
+function buildFloor() { floorEl = el('div', 'floor'); plan.append(floorEl); } // painted by layout()
+function paintFloor() {
+  const f = floorEl, pt = !!view.portrait;
+  if (floorPortrait === pt) return; floorPortrait = pt;
+  // wet reflections run toward the camera: plan +y on landscape, plan -x when the phone layout turns the lot 74°
+  const streak = (x, y, len, core, w, col) => pt
+    ? `radial-gradient(${len}px ${w}px at ${x - len * .85}px ${y + len * .25}px,${col},rgba(0,0,0,0))`
+    : `radial-gradient(${w}px ${len}px at ${x}px ${y + len * .85}px,${col},rgba(0,0,0,0))`;
+  // layers, top to bottom: grain, sodium pools, the lot's asphalt rectangle (lighter than the surroundings)
+  const P = 260, layers = [];
+  // reflections of lamp heads and the lit sign, stretched toward the viewer on wet tarmac
+  LAMPS.forEach(([x, y]) => layers.push(streak(x + P, y + P, 118, 1, 4, 'rgba(255,236,196,.85)'), streak(x + P, y + P, 130, 1, 18, 'rgba(255,196,110,.38)')));
+  layers.push(streak(1075 + P, 790 + P, 80, 1, 40, 'rgba(255,196,107,.3)'));
+  // darker wet patches
+  [[300, 488, 230, 46], [760, 445, 270, 40], [1170, 515, 150, 36], [640, 520, 200, 30]].forEach(([x, y, rx, ry]) => layers.push(`radial-gradient(${rx}px ${ry}px at ${x + P}px ${y + P}px,rgba(3,4,7,.62) 40%,rgba(3,4,7,0))`));
+  LAMPS.forEach(([x, y]) => layers.push(`radial-gradient(300px 240px at ${x + P}px ${y + P}px,rgba(255,168,64,.26),rgba(255,168,64,.08) 55%,rgba(255,168,64,0) 100%)`));
+  layers.push('linear-gradient(#1a1c21,#1a1c21)');
+  f.style.setProperty('--pools', layers.join(','));
+  const n = layers.length - 1;
+  f.style.backgroundSize = ['220px 220px'].concat(Array(n).fill('100% 100%'), ['1340px 900px']).join(',');
+  f.style.backgroundPosition = ['0 0'].concat(Array(n).fill('0 0'), [`${P}px ${P}px`]).join(',');
+  f.style.backgroundRepeat = ['repeat'].concat(Array(n + 1).fill('no-repeat')).join(',');
+}
+function buildPaint() {
+  const s = [];
+  const L = (x1, y1, x2, y2, w = 4, o = .85) => s.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ece7da" stroke-width="${w}" opacity="${o}"/>`);
+  BRANDS.forEach(b => {
+    const y0 = ROWY[b.row];
+    L(b.gx, y0, b.gx + 360, y0);
+    for (let i = 0; i <= 3; i++) L(b.gx + i * 120, y0, b.gx + i * 120, y0 + 230);
+    b.cars.forEach((c, i) => s.push(`<text x="${b.gx + i * 120 + 60}" y="${y0 + 252}" font-size="22" text-anchor="middle" opacity=".85" letter-spacing="2">${c.bay}</text>`));
+    const ty = b.row === 'A' ? 374 : 884;
+    s.push(`<text x="${b.gx + 180}" y="${ty}" font-size="${b.paint.length > 9 ? 46 : 58}" text-anchor="middle" letter-spacing="4" opacity=".82">${b.paint}</text>`);
+  });
+  // aisle: centre dashes + arrows
+  for (let x = 120; x < 1240; x += 70) L(x, 425, x + 36, 425, 4, .5);
+  const arrow = (x, y, dir) => s.push(`<path d="M${x - 46 * dir},${y - 7} h${70 * dir} v-12 l${26 * dir},19 l${-26 * dir},19 v-12 h${-70 * dir}z" fill="#f2d335" opacity=".9"/>`);
+  arrow(300, 410, 1); arrow(1040, 462, -1);
+  s.push(`<text x="28" y="412" font-size="28" letter-spacing="3" opacity=".75">ÇIXIŞ</text>`);
+  s.push(`<text x="28" y="470" font-size="28" letter-spacing="3" opacity=".75">GİRİŞ</text>`);
+  // kiosk forecourt
+  s.push(`<text x="1075" y="856" font-size="22" text-anchor="middle" letter-spacing="3" opacity=".6">OFİS · MÜŞTƏRİ PARKİNQİ</text>`);
+  for (let i = 0; i < 6; i++) s.push(`<rect x="${930 + i * 50}" y="584" width="30" height="8" fill="#ece7da" opacity=".5"/>`);
+  const svg = `<svg class="paint" viewBox="0 0 1340 900" width="1340" height="900" aria-hidden="true">${s.join('')}</svg>`;
+  plan.insertAdjacentHTML('beforeend', svg);
+}
+function tree(x, y, s = 1) {
+  box(plan, { x: x - 3, y: y - 3, w: 6, d: 6, h: 46 * s, c: '#2a211a' });
+  [[56, 44, '#1d3324'], [44, 62, '#25402c'], [28, 76, '#2f4f35']].forEach(([d, z, c]) => {
+    const disc = el('div'); disc.style.cssText = `position:absolute;left:${x - d * s / 2}px;top:${y - d * s / 2}px;width:${d * s}px;height:${d * s}px;border-radius:50%;background:radial-gradient(circle at 40% 35%,${c},#0f1a13 90%);transform:translateZ(${z * s}px);pointer-events:none`;
+    plan.append(disc);
+  });
+}
+function buildStatic() {
+  // perimeter curb (entrance gap on the left of the aisle)
+  const C = '#3a3d42';
+  box(plan, { x: -12, y: -12, w: 1364, d: 12, h: 8, c: C });
+  box(plan, { x: -12, y: 900, w: 1364, d: 12, h: 8, c: C });
+  box(plan, { x: 1340, y: 0, w: 12, d: 900, h: 8, c: C });
+  box(plan, { x: -12, y: 0, w: 12, d: 300, h: 8, c: C });
+  box(plan, { x: -12, y: 550, w: 12, d: 350, h: 8, c: C });
+  // islands
+  [[445, 60], [855, 60], [445, 560], [855, 560]].forEach(([x, y]) => {
+    box(plan, { x, y, w: 40, d: 230, h: 10, c: '#3b3f44' });
+    const g = el('div'); g.style.cssText = `position:absolute;left:${x + 4}px;top:${y + 4}px;width:32px;height:222px;background:#17261b;transform:translateZ(10.5px);pointer-events:none`; plan.append(g);
+    tree(x + 20, y + 62, .9); tree(x + 20, y + 168, .8);
+  });
+  // lamp posts
+  LAMPS.forEach(([x, y]) => {
+    box(plan, { x: x - 4, y: y - 4, w: 8, d: 8, h: 150, c: '#4a4e55' });
+    box(plan, { x: x - 18, y: y - 6, w: 36, d: 12, h: 5, z: 150, c: '#2b2e33' });
+    const g = el('div'); g.style.cssText = `position:absolute;left:${x - 16}px;top:${y - 4}px;width:32px;height:8px;background:#ffd08a;box-shadow:0 0 24px 8px rgba(255,181,71,.55);transform:translateZ(149.5px);pointer-events:none`; plan.append(g);
+  });
+  // office kiosk (faces south, toward the viewer)
+  box(plan, { x: 930, y: 620, w: 290, d: 150, h: 64, cls: 'glass', c: '#ffcf8f' });
+  box(plan, { x: 918, y: 608, w: 314, d: 174, h: 7, z: 64, c: '#24272c' });
+  const sign = box(plan, { x: 1015, y: 772, w: 120, d: 6, h: 22, z: 44, c: '#121418' });
+  const sf = sign.querySelector('.fs'); sf.style.cssText += ';display:grid;place-items:center;font:800 17px "Fira Sans Extra Condensed";letter-spacing:.2em;color:#ffc46b;text-shadow:0 0 10px rgba(255,181,71,.7)'; sf.innerHTML = '<span style="display:block;transform:scaleY(-1)">SIRA</span>';
+  // showroom interior glow on the floor
+  const glow = el('div'); glow.style.cssText = 'position:absolute;left:900px;top:760px;width:350px;height:120px;background:radial-gradient(closest-side,rgba(255,200,120,.28),rgba(255,200,120,0));transform:translateZ(.5px);pointer-events:none'; plan.append(glow);
+  tree(1270, 640, .9); tree(1275, 745, .8);
+}
+
+const SHAPES = {
+  suv: { w: 80, bh: 27, cs: .26, ce: .86, ch: 22, inset: 5 },
+  cpe: { w: 80, bh: 26, cs: .29, ce: .80, ch: 18, inset: 6 },
+  gt:  { w: 80, bh: 19, cs: .34, ce: .74, ch: 14, inset: 7 },
+  box: { w: 82, bh: 29, cs: .23, ce: .93, ch: 25, inset: 3 },
+};
+function buildCar(c) {
+  const S = SHAPES[c.shape], L = c.len, W = S.w;
+  const wrap = el('div', 'car');
+  // all cars face south (+y): local front = y:L
+  wrap.style.cssText = `left:${c.cx - W / 2}px;top:${c.cy - L / 2 + 6}px;width:${W}px;height:${L}px`;
+  wrap.append(el('div', 'sh'), el('div', 'beam'));
+  const wh = { x: -3, w: W + 6, d: 34, h: 22, c: '#0a0a0c', cls: 'wheel' };
+  box(wrap, { ...wh, y: L * .14 });
+  box(wrap, { ...wh, y: L * .74 });
+  const body = box(wrap, { x: 0, y: 0, w: W, d: L, h: S.bh, z: 9, c: c.color, cls: 'body', r: c.shape === 'box' ? '4px' : '14px 14px 10px 10px' });
+  const front = body.querySelector('.fs'), rear = body.querySelector('.fn');
+  front.append(el('div', 'lights', '<i></i><i></i>'));
+  rear.append(el('div', 'lights tails', '<i></i><i></i>'));
+  const cy0 = L * (1 - S.ce), cy1 = L * (1 - S.cs); // cabin spans toward the rear
+  box(wrap, { x: S.inset, y: cy0, w: W - S.inset * 2, d: cy1 - cy0, h: S.ch, z: 9 + S.bh, c: c.color, cls: 'cabin' + (c.pano ? ' pano' : ''), r: c.shape === 'box' ? '2px' : '8px' });
+  if (c.spare) box(wrap, { x: W / 2 - 18, y: -8, w: 36, d: 8, h: 30, z: 14, c: '#111' });
+  if (c.hold) { // traffic cone in front of a reserved car
+    box(plan, { x: c.cx + 28, y: c.cy + 116, w: 22, d: 22, h: 3, c: '#ff7a1a' });
+    box(plan, { x: c.cx + 33, y: c.cy + 121, w: 12, d: 12, h: 30, z: 3, c: '#ff7a1a', cls: 'cone' });
+  }
+  plan.append(wrap); c.node = wrap;
+  const hit = el('div', 'bay');
+  hit.style.cssText = `left:${c.cx - 58}px;top:${ROWY[c.row] + 2}px;width:116px;height:226px`;
+  hit.dataset.car = c.id; plan.append(hit);
+}
+function buildRowGlows() {
+  BRANDS.forEach(b => {
+    const g = el('div', 'row-glow'); g.style.cssText += `;left:${b.gx - 8}px;top:${ROWY[b.row] - 8}px;width:376px;height:246px`;
+    plan.append(g); b.glow = g;
+  });
+}
+buildFloor(); buildPaint(); buildStatic(); buildRowGlows(); CARS.forEach(buildCar);
+
+/* ============================ CAMERA ============================ */
+const PERSP = 3600;
+const cam = { fx: 670, fy: 450, s: 1, rx: 52, rz: -14 };
+const view = { vx: 0, vy: 0, fit: 1, portrait: false };
+let tween = null, raf = 0, drift = 0, mx = 0, my = 0, pmx = 0, pmy = 0, t0 = performance.now();
+let mode = 'lot'; // lot | row | diving | car | leaving
+function baseView() { return { fx: 670, fy: 455, s: view.fit, rx: view.portrait ? 46 : 52, rz: view.portrait ? -74 : -14 }; }
+function rowView(b) {
+  const portrait = view.portrait;
+  const s = portrait ? innerWidth / 440 : Math.min(innerWidth / 760, innerHeight / 520);
+  return { fx: b.gx + 180, fy: ROWY[b.row] + (portrait ? 330 : 235), s, rx: 58, rz: portrait ? -4 : -8 };
+}
+function diveView(c) {
+  const s = Math.min(innerWidth, innerHeight) / 230;
+  return { fx: c.cx, fy: c.cy + 10, s, rx: 66, rz: c.cx < 670 ? 32 : -34 };
+}
+function liveAngles(t) {
+  const dz = Math.sin((t - t0) / 9000) * 3.2 * drift + pmx * 6 * drift;
+  const dx = Math.sin((t - t0) / 7000) * 1.4 * drift - pmy * 4 * drift;
+  return [cam.rx + dx, cam.rz + dz];
+}
+let lastRx = cam.rx, lastRz = cam.rz;
+function apply(t) {
+  const [rx, rz] = liveAngles(t); lastRx = rx; lastRz = rz;
+  iso.style.transform = `scale(${cam.s.toFixed(4)}) rotateX(${rx.toFixed(3)}deg) rotateZ(${rz.toFixed(3)}deg) translate3d(${(-cam.fx).toFixed(2)}px,${(-cam.fy).toFixed(2)}px,0)`;
+}
+function proj(x, y, z) {
+  x -= cam.fx; y -= cam.fy;
+  const a = lastRz * Math.PI / 180, b = lastRx * Math.PI / 180;
+  const x1 = x * Math.cos(a) - y * Math.sin(a), y1 = x * Math.sin(a) + y * Math.cos(a);
+  const y2 = y1 * Math.cos(b) - z * Math.sin(b), z2 = y1 * Math.sin(b) + z * Math.cos(b);
+  const k = PERSP / (PERSP - z2 * cam.s);
+  return [view.vx + x1 * cam.s * k, view.vy + y2 * cam.s * k];
+}
+function flyTo(to, dur, fn = ease.io) {
+  return new Promise(res => { tween = { from: { ...cam }, to, t0: performance.now(), dur: D(dur), fn, res }; kick(); });
+}
+function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+function loop(t) {
+  raf = 0;
+  if (tween) {
+    const k = Math.min(1, (t - tween.t0) / tween.dur), e = tween.fn(k);
+    for (const key in tween.to) cam[key] = lerp(tween.from[key], tween.to[key], e);
+    if (k >= 1) { const r = tween.res; tween = null; r(); }
+  }
+  const want = mode === 'lot' && !reduce ? 1 : 0;
+  drift += (want - drift) * .04;
+  pmx += (mx - pmx) * .05; pmy += (my - pmy) * .05;
+  apply(t); placeTag();
+  if (mode !== 'car') raf = requestAnimationFrame(loop);
+}
+function layout() {
+  view.portrait = innerWidth < innerHeight; if (floorEl) paintFloor();
+  const small = innerWidth < 860;
+  view.vx = small ? innerWidth / 2 : innerWidth * .5 + Math.min(170, innerWidth * .12);
+  view.vy = small ? innerHeight * .6 : (innerHeight - 120) / 2 + 36;
+  pv.style.left = view.vx + 'px'; pv.style.top = view.vy + 'px';
+  // fit the whole lot
+  const keep = { ...cam }, b = baseView();
+  Object.assign(cam, { fx: b.fx, fy: b.fy, s: 1, rx: b.rx, rz: b.rz }); lastRx = b.rx; lastRz = b.rz;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  [[-20, -20, 0], [1360, -20, 0], [-20, 920, 0], [1360, 920, 0], [-20, -20, 90], [1360, -20, 90]].forEach(p => {
+    const [x, y] = proj(...p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  });
+  const availH = small ? innerHeight * .6 : innerHeight - 150;
+  const availW = small ? innerWidth * 1.02 : (innerWidth - 2 * Math.min(170, innerWidth * .12)) * 1.0;
+  view.fit = Math.min(availW / (x1 - x0), availH / (y1 - y0));
+  Object.assign(cam, keep);
+  if (mode === 'lot' && !tween) Object.assign(cam, baseView());
+}
+
+/* ============================ HOVER / TAG ============================ */
+const tag = $('#tag');
+let hot = null, touchSel = null, lastPointer = 'mouse';
+function statusText(c) { return c.hold ? 'Бронь' : 'В наличии'; }
+function setHot(c) {
+  if (hot === c) return;
+  if (hot) hot.node.classList.remove('on');
+  hot = c;
+  if (!c) { tag.classList.remove('on'); return; }
+  c.node.classList.add('on');
+  tag.innerHTML = `<b>${brandOf(c).name} ${c.model}</b>
+    <div class="meta num">${c.year} · ${fmt(c.km)} км · ${c.owners} ${c.owners === 1 ? 'владелец' : 'владельца'}</div>
+    <div class="price"><strong class="num">${fmt(c.price)} ₼</strong><span class="st${c.hold ? ' hold' : ''}">${statusText(c)}</span></div>
+    <button class="btn btn-line go" data-act="openHot">Подойти ближе</button>`;
+  tag.classList.toggle('touch', lastPointer === 'touch');
+  tag.classList.add('on'); placeTag();
+  document.querySelectorAll('.cmp').forEach(x => x.classList.toggle('hot', x.dataset.car === c.id));
+}
+function placeTag() {
+  if (!hot || !tag.classList.contains('on')) return;
+  const [x, y] = proj(hot.cx, hot.cy, 64);
+  const w = tag.offsetWidth, h = tag.offsetHeight;
+  tag.style.transform = `translate(${clamp(x - w / 2, 8, innerWidth - w - 8).toFixed(1)}px,${(y - h - 22).toFixed(1)}px)`;
+}
+plan.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch' || (mode !== 'lot' && mode !== 'row')) return;
+  const b = e.target.closest('.bay'); setHot(b ? CARS.find(c => c.id === b.dataset.car) : null);
+});
+plan.addEventListener('pointerleave', () => { if (lastPointer !== 'touch') setHot(null); });
+$('#lot').addEventListener('pointerdown', e => { lastPointer = e.pointerType; });
+$('#lot').addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } });
+$('#lot').addEventListener('click', e => {
+  if (mode !== 'lot' && mode !== 'row') return;
+  const b = e.target.closest('.bay');
+  if (!b) { if (lastPointer === 'touch') { touchSel = null; setHot(null); } return; }
+  const c = CARS.find(x => x.id === b.dataset.car);
+  if (lastPointer === 'touch' && touchSel !== c) { touchSel = c; setHot(c); return; }
+  openCar(c);
+});
+
+/* ============================ ROWS ============================ */
+const brandsNav = $('#brands'), strip = $('#strip');
+let curRow = null;
+brandsNav.innerHTML = BRANDS.map(b => `<button data-brand="${b.id}" aria-pressed="false"><b>${b.name}</b><span>${b.cars.length} модели · от ${fmt(Math.min(...b.cars.map(c => c.price)) / 1000)} тыс. ₼</span></button>`).join('');
+brandsNav.addEventListener('click', e => { const b = e.target.closest('[data-brand]'); if (b) { const br = BRANDS.find(x => x.id === b.dataset.brand); curRow === br ? showLot() : showRow(br); } });
+function renderStrip(b) {
+  const minP = Math.min(...b.cars.map(c => c.price));
+  strip.innerHTML = `<button class="btn btn-line back" data-act="lotView">${ICON.left}Вся стоянка</button>` + b.cars.map(c => `
+    <button class="cmp" data-car="${c.id}"><b>${c.model}</b>
+      <dl class="num"><dt>Год</dt><dd>${c.year}</dd><dt>Пробег</dt><dd>${fmt(c.km)} км</dd><dt>Мощность</dt><dd>${c.hp} л.с.</dd><dt>Владельцев</dt><dd>${c.owners}</dd></dl>
+      <div class="p num"><span>${fmt(c.price)} ₼${c.price === minP ? ' <span class="lo">мин. в ряду</span>' : ''}</span>${ICON.right}</div></button>`).join('');
+}
+strip.addEventListener('click', e => { const c = e.target.closest('.cmp'); if (c) openCar(CARS.find(x => x.id === c.dataset.car)); });
+strip.addEventListener('pointerover', e => { const c = e.target.closest('.cmp'); if (c) setHot(CARS.find(x => x.id === c.dataset.car)); });
+async function showRow(b) {
+  if (mode !== 'lot' && mode !== 'row') return;
+  curRow = b; mode = 'row'; setHot(null);
+  BRANDS.forEach(x => x.glow.classList.toggle('on', x === b));
+  brandsNav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.brand === b.id));
+  document.body.classList.add('row-mode');
+  $('.intro').style.opacity = 0;
+  renderStrip(b); strip.classList.add('on');
+  await flyTo(rowView(b), 1300);
+}
+async function showLot() {
+  curRow = null; mode = 'lot'; setHot(null);
+  BRANDS.forEach(x => x.glow.classList.remove('on'));
+  brandsNav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  strip.classList.remove('on'); $('.intro').style.opacity = ''; document.body.classList.remove('row-mode');
+  await flyTo(baseView(), 1300);
+}
+
+/* ============================ CAR SHEET ============================ */
+const sheet = $('#sheet'), side = $('#side'), thumbs = $('#thumbs');
+const phA = new Image(), phB = new Image(); phA.alt = phB.alt = ''; $('.photo').prepend(phA, phB);
+let cur = null, front = phA, returnTo = null;
+function src(p) { return `assets/cars/${p}.jpg`; }
+function setPhoto(img, c, i) { const [p, pos] = c.photos[i]; img.src = src(p); img.style.objectPosition = pos; img.alt = `${brandOf(c).name} ${c.model}, фото ${i + 1}`; }
+function renderSheet(c) {
+  const b = brandOf(c), sibs = b.cars.filter(x => x !== c);
+  const delta = x => { const d = x.price - c.price, k = x.km - c.km; return `${d > 0 ? 'дороже' : 'дешевле'} на ${fmt(Math.abs(d))} ₼, пробег ${k > 0 ? 'больше' : 'меньше'} на ${fmt(Math.abs(k))} км`; };
+  side.innerHTML = `
+    <h1><span>${b.name}</span> ${c.model}</h1>
+    <div class="facts num"><span><b>${c.year}</b> год</span><span><b>${fmt(c.km)}</b> км</span><span><b>${c.hp}</b> л.с.</span><span>бокс <b>${c.bay}</b></span></div>
+    <div class="pricebox"><div><strong class="num">${fmt(c.price)} ₼</strong><small class="num">≈ ${fmt(Math.round(c.price / USD / 100) * 100)} $ · торг на осмотре</small></div>
+      <div class="status${c.hold ? ' hold' : ''}"><i></i>${c.hold ? 'Бронь до 2 декабря' : 'В наличии на стоянке'}</div></div>
+    <div class="actions"><button class="btn btn-go" data-act="book">Записаться на осмотр</button><button class="btn btn-line" data-act="toSibs">Соседи по ряду</button></div>
+    <h2>Характеристики</h2>
+    <dl class="specs">
+      <div><dt>Двигатель</dt><dd>${c.engine}</dd></div><div><dt>Мощность</dt><dd class="num">${c.hp} л.с.</dd></div>
+      <div><dt>Коробка</dt><dd>${c.gear}</dd></div><div><dt>Привод</dt><dd>${c.drive}</dd></div>
+      <div><dt>Кузов</dt><dd>${c.bodyType}</dd></div><div><dt>Цвет</dt><dd>${c.colorName}</dd></div>
+      <div><dt>Владельцев</dt><dd class="num">${c.owners}</dd></div><div><dt>VIN</dt><dd class="num">${c.vin}</dd></div>
+    </dl>
+    <h2>История</h2>
+    <ol class="log">${c.log.map(([d, km, t]) => `<li><time class="num">${d}</time><p>${t}</p><small class="num">${km ? fmt(km) + ' км' : 'новая'}</small></li>`).join('')}</ol>
+    <div class="checks">${c.checks.map(([ok, t]) => `<div class="${ok ? '' : 'warn'}">${ok ? ICON.check : ICON.warn}<span>${t}</span></div>`).join('')}</div>
+    <h2 id="sibsTitle">Соседи по ряду</h2>
+    <div class="sibs">${sibs.map(x => `<button class="sib" data-car="${x.id}"><img src="${src(x.photos[0][0])}" style="object-position:${x.photos[0][1]}" alt="" loading="lazy"><div><b>${x.model}</b><span class="num">${x.year} · ${fmt(x.km)} км · ${fmt(x.price)} ₼</span><em class="num">${delta(x)}</em></div></button>`).join('')}</div>
+    <p class="disc">Демо-проект: салон SIRA, цены, VIN и истории обслуживания вымышлены. Фото — Unsplash, на снимках могут быть другие экземпляры той же модели.</p>`;
+  thumbs.innerHTML = c.photos.length > 1 ? c.photos.map((p, i) => `<button data-ph="${i}" aria-label="Фото ${i + 1}" aria-current="${i === 0}"><img src="${src(p[0])}" style="object-position:${p[1]}" alt=""></button>`).join('') : '';
+}
+side.addEventListener('click', e => {
+  const s = e.target.closest('.sib'); if (s) switchCar(CARS.find(x => x.id === s.dataset.car));
+});
+thumbs.addEventListener('click', e => {
+  const t = e.target.closest('[data-ph]'); if (!t || !cur) return;
+  const i = +t.dataset.ph, back = front === phA ? phB : phA;
+  setPhoto(back, cur, i); back.classList.add('on'); front.classList.remove('on'); front = back;
+  thumbs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b === t));
+});
+async function openCar(c) {
+  if (mode !== 'lot' && mode !== 'row') return;
+  returnTo = mode === 'row' ? curRow : null;
+  mode = 'diving'; touchSel = null; cur = c;
+  setHot(c); tag.classList.remove('on');
+  document.body.classList.add('ui-hide'); strip.classList.remove('on'); $('.intro').style.opacity = 0;
+  renderSheet(c); setPhoto(front, c, 0); [phA, phB].forEach(p => p.classList.toggle('on', p === front));
+  const ready = front.decode ? front.decode().catch(() => {}) : Promise.resolve();
+  history.replaceState(null, '', '#' + c.id);
+  await flyTo(diveView(c), 1500);
+  await ready;
+  sheet.classList.add('on');
+  const fade = sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(550), easing: 'ease', fill: 'forwards' });
+  front.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: D(1600), easing: 'cubic-bezier(.16,1,.3,1)' });
+  side.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D(800), delay: D(150), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  flyTo({ ...diveView(c), s: diveView(c).s * 1.25 }, 600, ease.out);
+  await fade.finished; mode = 'car'; side.scrollTop = 0; side.focus({ preventScroll: true });
+}
+async function closeCar() {
+  if (mode !== 'car') return;
+  mode = 'leaving'; kick();
+  history.replaceState(null, '', location.pathname);
+  const fade = sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(500), easing: 'ease', fill: 'forwards' });
+  const target = returnTo ? rowView(returnTo) : baseView();
+  const fly = flyTo(target, 1300);
+  await fade.finished; sheet.classList.remove('on'); sheet.getAnimations().forEach(a => a.cancel());
+  document.body.classList.remove('ui-hide');
+  if (returnTo) { mode = 'row'; strip.classList.add('on'); } else { mode = 'lot'; $('.intro').style.opacity = ''; }
+  if (cur) cur.node.classList.remove('on'); hot = null;
+  await fly;
+}
+async function switchCar(c) {
+  if (mode !== 'car' || c === cur) return;
+  cur = c; Object.assign(cam, diveView(c));
+  CARS.forEach(x => x.node.classList.toggle('on', x === c));
+  const back = front === phA ? phB : phA;
+  setPhoto(back, c, 0); if (back.decode) await back.decode().catch(() => {});
+  renderSheet(c); back.classList.add('on'); front.classList.remove('on'); front = back;
+  back.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: D(900), easing: 'cubic-bezier(.16,1,.3,1)' });
+  side.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: D(500), easing: 'ease-out' });
+  side.scrollTop = 0; history.replaceState(null, '', '#' + c.id);
+}
+
+/* ============================ BOOKING ============================ */
+const drawer = $('#drawer'), form = $('#bookForm');
+let lastFocus = null, pickDay = null, pickTime = null;
+$('#fCar').innerHTML = BRANDS.map(b => `<optgroup label="${b.name}">${b.cars.map(c => `<option value="${c.id}">${b.name} ${c.model}, ${c.year}${c.hold ? ' (бронь)' : ''}</option>`).join('')}</optgroup>`).join('');
+function buildSlots() {
+  const days = [], d = new Date(); const W = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  for (let i = 1; days.length < 5; i++) { const x = new Date(d); x.setDate(d.getDate() + i); days.push(x); }
+  $('#fDay').innerHTML = days.map((x, i) => `<button type="button" data-day="${i}" aria-pressed="${i === 0}">${W[x.getDay()]}, ${x.getDate()}.${String(x.getMonth() + 1).padStart(2, '0')}</button>`).join('');
+  pickDay = $('#fDay button').textContent;
+  $('#fTime').innerHTML = ['10:00', '12:00', '14:00', '16:00', '18:00'].map((t, i) => `<button type="button" data-time="${t}" aria-pressed="${i === 1}" ${i === 3 ? 'disabled title="Занято"' : ''}>${t}</button>`).join('');
+  pickTime = '12:00';
+}
+['#fDay', '#fTime'].forEach(sel => $(sel).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  $(sel).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (sel === '#fDay') pickDay = b.textContent; else pickTime = b.textContent;
+}));
+function openBook() {
+  lastFocus = document.activeElement; buildSlots();
+  if (cur && mode === 'car') $('#fCar').value = cur.id; else if (hot) $('#fCar').value = hot.id;
+  form.hidden = false; $('#done').hidden = true; $('#fldPhone').classList.remove('err');
+  drawer.classList.add('on'); drawer.setAttribute('aria-hidden', 'false');
+  setTimeout(() => form.querySelector('[name=name]').focus(), 60);
+}
+function closeBook() { drawer.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); if (lastFocus) lastFocus.focus(); }
+drawer.addEventListener('click', e => { if (e.target === drawer) closeBook(); });
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const phone = form.phone.value.replace(/\D/g, '');
+  if (phone.length < 9) { $('#fldPhone').classList.add('err'); form.phone.focus(); return; }
+  $('#fldPhone').classList.remove('err');
+  const c = CARS.find(x => x.id === $('#fCar').value);
+  $('#doneText').textContent = `${brandOf(c).name} ${c.model} — ${pickDay}, ${pickTime}. В настоящем салоне менеджер написал бы вам в WhatsApp. Это демо, заявка никуда не ушла.`;
+  form.hidden = true; $('#done').hidden = false;
+});
+form.phone.addEventListener('input', () => $('#fldPhone').classList.remove('err'));
+
+/* ============================ ACTIONS / KEYS ============================ */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.tagName === 'A') e.preventDefault();
+  ({
+    book: openBook, closeBook,
+    closeCar, lotView: showLot,
+    openHot: () => hot && openCar(hot),
+    toSibs: () => $('#sibsTitle').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }),
+    home: async () => { if (mode === 'car') await closeCar(); if (mode === 'row') showLot(); },
+  })[a.dataset.act]?.();
+});
+document.addEventListener('keydown', e => {
+  if (drawer.classList.contains('on')) {
+    if (e.key === 'Escape') closeBook();
+    if (e.key === 'Tab') { const f = [...drawer.querySelectorAll('button:not(:disabled),input,select')].filter(x => x.offsetParent); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    return;
+  }
+  if (mode === 'car') { if (e.key === 'Escape') closeCar(); return; }
+  if (mode === 'lot' || mode === 'row') {
+    const list = mode === 'row' ? curRow.cars : CARS;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault(); const i = hot ? list.indexOf(hot) : -1;
+      setHot(list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length]);
+    }
+    if (e.key === 'Enter' && hot && !e.target.closest('button,a')) openCar(hot);
+    if (e.key === 'Escape') { if (mode === 'row') showLot(); else setHot(null); }
+  }
+});
+addEventListener('resize', () => { layout(); if (mode === 'row') Object.assign(cam, rowView(curRow)); if (mode === 'car' || mode === 'diving') Object.assign(cam, diveView(cur)); kick(); });
+if (matchMedia('(hover: none)').matches) $('#hintText').textContent = 'Нажмите на машину — подойдёте ближе';
+
+/* ============================ BOOT ============================ */
+layout(); Object.assign(cam, baseView());
+const intro = baseView();
+if (!reduce) Object.assign(cam, { ...intro, s: intro.s * .82, rx: 30, rz: intro.rz - 24 });
+kick();
+flyTo(intro, 2400, ease.out);
+const deep = CARS.find(c => '#' + c.id === location.hash);
+if (deep) setTimeout(() => openCar(deep), D(900));
+})();
+</script>
+</body>
+</html>
