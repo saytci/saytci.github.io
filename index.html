@@ -668,7 +668,7 @@
             <p class="plan3d__ex"><span data-i18n="p3d.ex">Примеры:</span> <a href="work/solara/" data-work="solara" target="_blank" rel="noopener">SOLARA ↗</a> <a href="work/sira/" data-work="sira" target="_blank" rel="noopener">SIRA ↗</a></p>
             <a class="btn btn--accent" href="#contact" data-pkg="3d" data-i18n="p3d.b">Обсудить 3D-сайт</a>
           </div>
-          <div class="plan3d__shot"><img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy"></div>
+          <div class="plan3d__shot"><img src="work/sira/preview-az.jpg" data-preview="sira" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy"></div>
         </article>
 
         <div class="extras reveal">
@@ -705,7 +705,7 @@
             <a class="work__shot" href="work/solara/" data-work="solara" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <div class="browser">
                 <div class="browser__bar"><i></i><i></i><i></i></div>
-                <img src="work/solara/preview.jpg" data-i18n-attr="alt:work.solara.alt" alt="Главный экран сайта жилого комплекса SOLARA" width="1440" height="900" loading="lazy">
+                <img src="work/solara/preview-az.jpg" data-preview="solara" data-i18n-attr="alt:work.solara.alt" alt="Главный экран сайта жилого комплекса SOLARA" width="1440" height="900" loading="lazy">
               </div>
             </a>
             <div class="work__body">
@@ -719,7 +719,7 @@
             <a class="work__shot" href="work/sira/" data-work="sira" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <div class="browser">
                 <div class="browser__bar"><i></i><i></i><i></i></div>
-                <img src="work/sira/preview.jpg" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy">
+                <img src="work/sira/preview-az.jpg" data-preview="sira" data-i18n-attr="alt:work.sira.alt" alt="Главный экран сайта автосалона SIRA: стоянка с машинами" width="1440" height="900" loading="lazy">
               </div>
             </a>
             <div class="work__body">
@@ -1247,6 +1247,9 @@
       document.documentElement.lang = lang;
 
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("img[data-preview]").forEach(img => {
+        img.src = "work/" + img.dataset.preview + "/preview" + (demoLang() === "ru" ? "" : "-az") + ".jpg";
+      });
       document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
       document.querySelectorAll("[data-i18n-attr]").forEach(el => {
         el.dataset.i18nAttr.split(",").forEach(pair => {
