@@ -123,7 +123,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 #planArea{position:absolute;left:0;top:70px;bottom:0;right:420px}
 #pv{position:absolute;left:0;top:0;width:0;height:0;perspective:3200px;transform-origin:0 0}
 #iso{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:scale(var(--fit,1)) rotateX(var(--rx,58deg)) rotateZ(var(--rz,-38deg))}
-#plan{position:absolute;left:-500px;top:-280px;width:1000px;height:560px;transform-style:preserve-3d;transform:scaleZ(var(--wz,1))}
+#plan,.plan{position:absolute;left:-500px;top:-280px;width:1000px;height:560px;transform-style:preserve-3d;transform:scaleZ(var(--wz,1))}
 .box{position:absolute;transform-style:preserve-3d;pointer-events:none;--c:#fff}
 .f{position:absolute;transform-origin:0 0}
 .fn,.fs{transform:rotateX(90deg)}
@@ -146,6 +146,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .mat-oak2{background-color:#cdb38c;background-image:repeating-linear-gradient(0deg,rgba(96,64,30,.13) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 46px,rgba(0,0,0,.035) 46px 92px)}
 .mat-stone{background-color:#e3e0da;background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:30px 30px}
 .mat-hall{background-color:#ddd8cf;background-image:linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px);background-size:60px 60px}
+.plan.off,.pin.off{display:none}
+.mat-rubber{background-color:#3c4046;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);background-size:9px 9px}
+.mat-carpet{background-color:#8e959c;background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:50px 50px}
+.mat-concrete{background-color:#cdc9c2;background-image:radial-gradient(ellipse at 30% 40%,rgba(0,0,0,.05),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(255,255,255,.08),transparent 55%)}
 .mat-deck{background-color:#8f6d50;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 9px)}
 
 #pins{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
@@ -177,6 +181,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .specs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .specs div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .specs b{display:block;font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.1}
+.specs b.sm{font-size:19px;line-height:1.25;padding-top:3px}
+.fc-title{font-family:var(--serif);font-size:19px;color:var(--cream);margin:-2px 0 8px}
 .specs span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .price{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px}
 .price b{font-family:var(--serif);font-weight:500;font-size:34px;color:var(--gold)}
@@ -308,7 +314,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <section id="scene-plan" class="scene" aria-label="Планировка резиденции" data-ta="aria-label:a.plan">
   <div id="planArea"></div>
   <div id="planCam">
-    <div id="pv"><div id="iso"><div id="plan"></div></div></div>
+    <div id="pv"><div id="iso"><div id="plan" class="plan"></div><div id="planF1" class="plan off"></div><div id="planF2" class="plan off"></div></div></div>
     <div id="pins"></div>
   </div>
   <button class="btn btn-ghost back" data-act="toTower" data-t="back.tower">← К башне</button>
@@ -435,8 +441,21 @@ const DICT = {
   'p.others': { ru: 'Другие резиденции на этаже', az: 'Mərtəbədəki digər rezidensiyalar' },
   'p.tiny': { ru: 'Демонстрационный проект. Название, цены и планировки вымышлены; фото интерьеров — Unsplash.', az: 'Demo layihə. Ad, qiymətlər və planlar uydurmadır; interyer fotoları — Unsplash.' },
   'r.eyebrow': { ru: 'Этаж {f} · Резиденция {f}A · {a} м²', az: 'Mərtəbə {f} · Rezidensiya {f}A · {a} m²' },
+  'pc.eyebrow': { ru: 'Этаж {f} · коммерция', az: 'Mərtəbə {f} · kommersiya' },
+  'pc.freeN': { ru: 'Свободно помещений: {n}', az: 'Boş məkan: {n}' },
+  'pc.units': { ru: 'Помещения', az: 'Məkanlar' },
+  'pc.entry': { ru: 'Вход', az: 'Giriş' },
+  'pc.rent': { ru: '₼ за м² в месяц · аренда', az: '₼ / m² · aylıq icarə' },
+  'pc.rentS': { ru: 'Аренда', az: 'İcarə' },
+  'pc.list': { ru: 'Помещения в аренду', az: 'İcarə məkanları' },
+  'pc.tiny': { ru: 'Демонстрационный проект. Арендаторы, цены и планировки вымышлены; фото интерьеров — Unsplash.', az: 'Demo layihə. İcarədarlar, qiymətlər və planlar uydurmadır; interyer fotoları — Unsplash.' },
+  'fc.freeU': { ru: 'Свободно', az: 'Boş' },
+  'st.leased': { ru: 'Сдано', az: 'İcarədədir' }, 'st.freeC': { ru: 'Свободно', az: 'Boşdur' },
+  'r.eyebrowC': { ru: 'Этаж {f} · {t} · {a} м²', az: 'Mərtəbə {f} · {t} · {a} m²' },
+  'm.unitC': { ru: 'Этаж {f} · {t}. Менеджер покажет помещения и условия аренды.', az: 'Mərtəbə {f} · {t}. Menecer məkanları və icarə şərtlərini göstərəcək.' },
   'r.alt': { ru: '{n} — интерьер', az: '{n} — interyer' },
 };
+const tr = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[LANG] ?? v.ru) : v;
 const T = (k, v) => { const e = DICT[k]; let s = e ? (e[LANG] ?? e.ru) : k; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
 document.documentElement.lang = LANG;
 document.title = T('meta.title');
@@ -504,6 +523,66 @@ const FLOORS = {};
 FLOORS[16][0].status = 'free';
 const ppm = f => 3950 + 38 * f;
 const price = (u, f) => Math.round(u.area * ppm(f) / 1000) * 1000;
+
+/* commercial podium floors (1–2): rented, not sold */
+const MC = 0.034 * 0.034;
+const COM = {
+  f1: { key: 'f1', floor: 1, rent: 45, ceil: '4,5',
+    title: { ru: 'Кафе и рестораны', az: 'Kafe və restoranlar' },
+    lead: { ru: 'Первый этаж с выходом на бульвар и к морю: кафе, ресторан и летняя терраса для жителей и гостей.', az: 'Bulvara və dənizə çıxışı olan birinci mərtəbə: sakinlər və qonaqlar üçün kafe, restoran və yay terrası.' },
+    entry: { ru: 'С бульвара', az: 'Bulvardan' },
+    rooms: [
+      { id: 'terrace1', x: 120, y: 0, w: 760, h: 80, mat: 'deck', photo: 'terrace',
+        name: { ru: 'Летняя терраса', az: 'Yay terrası' }, short: { ru: 'Терраса', az: 'Terras' },
+        desc: { ru: 'Столики у самого бульвара с видом на бухту. Летом здесь ужинают под открытым небом.', az: 'Bulvarın yanında, buxtaya baxan masalar. Yayda burada açıq havada şam edirlər.' },
+        tags: [{ ru: 'Вид на море', az: 'Dəniz mənzərəsi' }, { ru: '120 мест', az: '120 yer' }, { ru: 'Май–октябрь', az: 'May–oktyabr' }] },
+      { id: 'rest', x: 0, y: 80, w: 520, h: 320, mat: 'oak', photo: 'restaurant', unit: 'R1', status: 'leased',
+        name: { ru: 'Ресторан', az: 'Restoran' }, short: { ru: 'Ресторан', az: 'Restoran' },
+        desc: { ru: 'Ресторан с потолками 4,5 м и панорамными окнами на бухту. Помещение сдано в аренду.', az: '4,5 m tavanlı və buxtaya baxan panoram pəncərəli restoran. Məkan icarəyə verilib.' },
+        tags: [{ ru: 'Потолки 4,5 м', az: '4,5 m tavan' }, { ru: 'Своя кухня', az: 'Ayrıca mətbəx' }, { ru: 'Вход с бульвара', az: 'Bulvardan giriş' }] },
+      { id: 'lobby', x: 520, y: 80, w: 180, h: 480, mat: 'hall', photo: 'lobby',
+        name: { ru: 'Лобби резиденций', az: 'Rezidensiyaların lobbisi' }, short: { ru: 'Лобби', az: 'Lobbi' },
+        desc: { ru: 'Лобби для жителей: ресепшн 24/7, зона ожидания и лифты на жилые этажи.', az: 'Sakinlər üçün lobbi: 24/7 resepşn, gözləmə zonası və yaşayış mərtəbələrinə liftlər.' },
+        tags: [{ ru: 'Консьерж 24/7', az: '24/7 konsyerj' }, { ru: '4 лифта', az: '4 lift' }, { ru: 'Почтовая комната', az: 'Poçt otağı' }] },
+      { id: 'cafe', x: 700, y: 80, w: 300, h: 260, mat: 'oak2', photo: 'cafe', unit: 'K1', status: 'leased',
+        name: { ru: 'Кофейня', az: 'Qəhvəxana' }, short: { ru: 'Кофейня', az: 'Qəhvəxana' },
+        desc: { ru: 'Кофейня со светлым залом и выходом на террасу. По утрам здесь завтракают жители башни.', az: 'İşıqlı zalı və terrasa çıxışı olan qəhvəxana. Səhərlər burada qüllənin sakinləri səhər yeməyi yeyir.' },
+        tags: [{ ru: 'Выход на террасу', az: 'Terrasa çıxış' }, { ru: '40 мест', az: '40 yer' }, { ru: 'С 7:00', az: '7:00-dan' }] },
+      { id: 'vac1', x: 700, y: 340, w: 300, h: 220, mat: 'concrete', unit: 'T1', status: 'free', name: { ru: 'T1 · свободно', az: 'T1 · boşdur' } },
+      { id: 'kitchen1', x: 0, y: 400, w: 300, h: 160, mat: 'stone', name: { ru: 'Кухня ресторана', az: 'Restoran mətbəxi' } },
+      { id: 'svc1', x: 300, y: 400, w: 220, h: 160, mat: 'stone', name: { ru: 'Санузлы', az: 'Sanitar qovşaqlar' } },
+    ] },
+  f2: { key: 'f2', floor: 2, rent: 32, ceil: '3,6',
+    title: { ru: 'Gym и офисы', az: 'Gym və ofislər' },
+    lead: { ru: 'Второй этаж: фитнес-клуб и йога-студия для жителей, офисы с панорамными окнами на бухту.', az: 'İkinci mərtəbə: sakinlər üçün fitnes klub və yoga studiyası, buxtaya baxan panoram pəncərəli ofislər.' },
+    entry: { ru: 'Лифты из лобби', az: 'Lobbidən liftlər' },
+    rooms: [
+      { id: 'gym', x: 0, y: 80, w: 560, h: 320, mat: 'rubber', photo: 'gym', unit: 'G1', status: 'leased',
+        name: { ru: 'Фитнес-клуб', az: 'Fitnes klub' }, short: { ru: 'Gym', az: 'Gym' },
+        desc: { ru: 'Фитнес-клуб с кардиозоной у окон, свободными весами и тренерами. Для жителей башни — скидка.', az: 'Pəncərə önündə kardio zonası, sərbəst çəkilər və məşqçilərlə fitnes klub. Qüllənin sakinləri üçün endirim.' },
+        tags: [{ ru: 'Кардиозона', az: 'Kardio zonası' }, { ru: 'Свободные веса', az: 'Sərbəst çəkilər' }, { ru: 'Персональные тренеры', az: 'Fərdi məşqçilər' }] },
+      { id: 'yoga', x: 0, y: 400, w: 300, h: 160, mat: 'oak', photo: 'yoga',
+        name: { ru: 'Йога-студия', az: 'Yoga studiyası' }, short: { ru: 'Йога', az: 'Yoga' },
+        desc: { ru: 'Тихая студия для йоги и пилатеса с деревянным полом и мягким светом.', az: 'Taxta döşəməli və yumşaq işıqlı yoga və pilates studiyası.' },
+        tags: [{ ru: 'Йога', az: 'Yoga' }, { ru: 'Пилатес', az: 'Pilates' }, { ru: 'Утренние группы', az: 'Səhər qrupları' }] },
+      { id: 'lock', x: 300, y: 400, w: 260, h: 160, mat: 'stone', name: { ru: 'Раздевалки', az: 'Soyunma otaqları' } },
+      { id: 'hall2', x: 560, y: 80, w: 80, h: 480, mat: 'hall', name: { ru: 'Холл', az: 'Holl' } },
+      { id: 'offA', x: 640, y: 80, w: 360, h: 240, mat: 'carpet', photo: 'office', unit: 'O1', status: 'free',
+        name: { ru: 'Офис A', az: 'Ofis A' }, short: { ru: 'Офис A', az: 'Ofis A' },
+        desc: { ru: 'Офис открытой планировки с окнами на бухту. Свободен — можно занять целиком.', az: 'Buxtaya baxan pəncərələri olan açıq planlı ofis. Boşdur — tam götürmək olar.' },
+        tags: [{ ru: 'Свободен', az: 'Boşdur' }, { ru: 'Открытая планировка', az: 'Açıq plan' }, { ru: 'Вид на бухту', az: 'Buxta mənzərəsi' }] },
+      { id: 'meet', x: 640, y: 320, w: 180, h: 240, mat: 'carpet', photo: 'meeting',
+        name: { ru: 'Переговорная', az: 'İclas otağı' }, short: { ru: 'Переговорная', az: 'İclas' },
+        desc: { ru: 'Переговорная на 10 человек с экраном — общая для арендаторов этажа.', az: 'Ekranlı 10 nəfərlik iclas otağı — mərtəbənin icarədarları üçün ortaq.' },
+        tags: [{ ru: '10 мест', az: '10 yer' }, { ru: 'Экран и видеосвязь', az: 'Ekran və video əlaqə' }, { ru: 'По записи', az: 'Qeydiyyatla' }] },
+      { id: 'offB', x: 820, y: 320, w: 180, h: 240, mat: 'carpet', unit: 'O2', status: 'leased', name: { ru: 'O2 · сдано', az: 'O2 · icarədə' } },
+    ] },
+};
+Object.values(COM).forEach(C => C.rooms.forEach(r => {
+  ['name', 'short', 'desc'].forEach(k => { if (r[k]) r[k] = tr(r[k]); });
+  if (r.tags) r.tags = r.tags.map(tr);
+  r.area = r.w * r.h * MC; r.cx = r.x + r.w / 2; r.cy = r.y + r.h / 2;
+}));
 
 /* ============================ TOWER SVG ============================ */
 const WL = 642;                                   // waterline
@@ -623,7 +702,8 @@ function buildTowerSvg() {
   }
   // highlight + hits
   s.push(`<rect id="fhl" x="${TW.x - 8}" y="0" width="${TW.w + TW.side + 12}" height="${TW.fh}" fill="#f0cf8f" fill-opacity=".2" stroke="#f0cf8f" stroke-width="1" opacity="0" pointer-events="none"/>`);
-  const hits = []; for (let f = TW.from; f <= TW.n; f++) hits.push(`<rect class="fhit" data-f="${f}" x="${TW.x - 12}" y="${floorY(f)}" width="${TW.w + TW.side + 20}" height="${TW.fh}" fill="#000" fill-opacity="0"/>`);
+  const hits = []; for (let f = 1; f < TW.from; f++) hits.push(`<rect class="fhit" data-f="${f}" x="${TW.x - 56}" y="${floorY(f)}" width="${TW.w + 132}" height="${TW.fh}" fill="#000" fill-opacity="0"/>`);
+  for (let f = TW.from; f <= TW.n; f++) hits.push(`<rect class="fhit" data-f="${f}" x="${TW.x - 12}" y="${floorY(f)}" width="${TW.w + TW.side + 20}" height="${TW.fh}" fill="#000" fill-opacity="0"/>`);
   s.push(`<g id="hits">${hits.join('')}</g>`);
   return s.join('');
 }
@@ -670,12 +750,13 @@ function veilTo(o, duration, delay = 0) {
 
 /* ============================ TOWER INTERACTION ============================ */
 const fcard = $('#fcard'), rail = $('#rail');
-for (let f = TW.n; f >= TW.from; f--) {
-  const b = el('button', f % 5 === 0 ? 'major' : '', `<span>${f}</span><i></i>`);
+for (let f = TW.n; f >= 1; f--) {
+  const b = el('button', f % 5 === 0 || f < TW.from ? 'major' : '', `<span>${f}</span><i></i>`);
   b.dataset.f = f; b.setAttribute('aria-label', `${T('fc.floor')} ${f}`);
   rail.append(b);
 }
 function floorSummary(f) {
+  if (f < TW.from) { const C = COM['f' + f], us = C.rooms.filter(r => r.unit); return { com: C, us, free: us.filter(u => u.status === 'free').length }; }
   const us = FLOORS[f], free = us.filter(u => u.status === 'free'), avail = free.length ? free : us;
   return { us, free: free.length, from: Math.min(...avail.map(u => price(u, f))) };
 }
@@ -684,8 +765,16 @@ function setHover(f) {
   rail.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.f === f));
   if (!f) { fhl.setAttribute('opacity', 0); fcard.classList.remove('on'); return; }
   fhl.setAttribute('y', floorY(f)); fhl.setAttribute('opacity', 1);
+  fhl.setAttribute('x', f < TW.from ? TW.x - 56 : TW.x - 8); fhl.setAttribute('width', f < TW.from ? TW.w + 132 : TW.w + TW.side + 12);
   const s = floorSummary(f);
-  fcard.innerHTML = `<div class="fc-top"><div><div class="eyebrow">${T('fc.floor')}</div></div><div class="fc-n">${f}</div></div>
+  if (s.com) fcard.innerHTML = `<div class="fc-top"><div><div class="eyebrow">${T('fc.floor')}</div></div><div class="fc-n">${f}</div></div>
+    <div class="fc-title">${tr(s.com.title)}</div>
+    <div class="fc-row"><span>${T('fc.freeU')}</span><b>${s.free} / ${s.us.length}</b></div>
+    <div class="fc-row"><span>${T('pc.rentS')}</span><b>${s.com.rent} ₼ / ${T('m2')}</b></div>
+    <div class="fc-units">${s.us.map(u => `<span class="u-${u.status === 'free' ? 'free' : 'hold'}" title="${u.status === 'free' ? T('st.freeC') : T('st.leased')}">${u.unit}</span>`).join('')}</div>
+    <div class="fc-cta">${T('fc.cta')}</div>
+    <button class="btn btn-gold fc-open" data-act="openSel">${T('fc.open', { f })}</button>`;
+  else fcard.innerHTML = `<div class="fc-top"><div><div class="eyebrow">${T('fc.floor')}</div></div><div class="fc-n">${f}</div></div>
     <div class="fc-row"><span>${T('fc.free')}</span><b>${T('fc.of4', { n: s.free })}</b></div>
     <div class="fc-row"><span>${T('fc.areas')}</span><b>96–164 ${T('m2')}</b></div>
     <div class="fc-row"><span>${s.free ? T('fc.from') : T('fc.prices')}</span><b>${fmt(s.from)} ₼</b></div>
@@ -732,6 +821,7 @@ async function openFloor(f) {
   veilTo(1, 500, 1000);
   await a.finished; await wait(D(520));
   fhl.setAttribute('opacity', 0);
+  setLayout(layoutFor(f)); setHot(null);
   renderPanel(); show('plan'); layoutPlan();
   planIntro();
   await veilTo(0, 800);
@@ -763,7 +853,7 @@ function box(o) {
     face('fe', `width:${h}px;height:${o.d}px;left:${o.w}px;top:0`),
     face('ft', `width:${o.w}px;height:${o.d}px;left:0;top:0;transform:translateZ(${h}px)${o.r ? `;border-radius:${o.r}px` : ''}`)
   );
-  plan.append(b); return b;
+  TGT.append(b); return b;
 }
 const WH = 46, TH = 8;
 function wall(x1, y1, x2, y2, type = 'solid') {
@@ -771,8 +861,10 @@ function wall(x1, y1, x2, y2, type = 'solid') {
   if (y1 === y2) box({ x: x1 - (g || rail ? 0 : t / 2), y: y1 - t / 2, w: x2 - x1 + (g || rail ? 0 : t), d: t, h, cls: g || rail ? 'glass' : '', c: '#f7f5f0' });
   else box({ x: x1 - t / 2, y: y1, w: t, d: y2 - y1, h, cls: g || rail ? 'glass' : '', c: '#f7f5f0' });
 }
+let TGT = null;
 function buildPlan() {
-  plan.append(el('div', 'shadow'));
+  TGT = plan;
+  TGT.append(el('div', 'shadow'));
   box({ x: -12, y: 68, w: 1024, d: 504, h: 18, z: -18, c: '#efebe4' });
   box({ x: 172, y: -8, w: 656, d: 80, h: 18, z: -18, c: '#e6e1d8' });
   ROOMS.forEach(r => {
@@ -780,7 +872,7 @@ function buildPlan() {
     d.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.inner ? 'transform:translateZ(1.2px)' : ''}`;
     d.dataset.room = r.id;
     if (!r.photo) d.append(el('span', 'lbl', r.name));
-    plan.append(d); r.node = d;
+    TGT.append(d); r.node = d;
   });
   // exterior — window side (north, y=80)
   wall(0, 80, 20, 80); wall(20, 80, 270, 80, 'glass'); wall(270, 80, 310, 80); wall(310, 80, 660, 80, 'glass'); wall(660, 80, 700, 80); wall(700, 80, 980, 80, 'glass'); wall(980, 80, 1000, 80);
@@ -856,6 +948,104 @@ function buildPlan() {
 }
 buildPlan();
 
+function buildCommercial(C) {
+  TGT = C.node = $('#planF' + C.floor);
+  TGT.append(el('div', 'shadow'));
+  box({ x: -12, y: 68, w: 1024, d: 504, h: 18, z: -18, c: '#efebe4' });
+  if (C.floor === 1) box({ x: 112, y: -8, w: 776, d: 80, h: 18, z: -18, c: '#e6e1d8' });
+  C.rooms.forEach(r => {
+    const d = el('div', `room mat-${r.mat}${r.photo ? ' photo' : ''}`);
+    d.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+    d.dataset.room = r.id;
+    if (!r.photo) d.append(el('span', 'lbl', r.name));
+    TGT.append(d); r.node = d;
+  });
+  const F = (x, y, w, d, h, c, r, z) => box({ x, y, w, d, h, c, r, z });
+  const flat = (x, y, w, d, c, r) => box({ x, y, w, d, h: 1, c, r, cls: 'flat' });
+  if (C.floor === 1) {
+    wall(0, 80, 20, 80); wall(20, 80, 500, 80, 'glass'); wall(500, 80, 540, 80); wall(540, 80, 680, 80, 'glass'); wall(680, 80, 720, 80); wall(720, 80, 980, 80, 'glass'); wall(980, 80, 1000, 80);
+    wall(0, 80, 0, 100); wall(0, 100, 0, 380, 'glass'); wall(0, 380, 0, 560);
+    wall(1000, 80, 1000, 100); wall(1000, 100, 1000, 320, 'glass'); wall(1000, 320, 1000, 560);
+    wall(0, 560, 570, 560); wall(650, 560, 1000, 560);
+    wall(520, 80, 520, 300); wall(520, 360, 520, 560);
+    wall(700, 80, 700, 180); wall(700, 240, 700, 400); wall(700, 460, 700, 560);
+    wall(700, 340, 1000, 340);
+    wall(0, 400, 120, 400); wall(180, 400, 380, 400); wall(440, 400, 520, 400);
+    wall(300, 400, 300, 560);
+    wall(120, 0, 880, 0, 'rail'); wall(120, 0, 120, 76, 'rail'); wall(880, 0, 880, 76, 'rail');
+    // restaurant: round tables with burgundy chairs, bar
+    [[70, 150], [170, 150], [270, 150], [370, 150], [70, 250], [170, 250], [270, 250], [370, 250], [120, 345], [230, 345], [340, 345]].forEach(([x, y]) => {
+      F(x - 22, y - 22, 44, 44, 24, '#ece6dc', 22);
+      [[-6, -40], [-6, 26], [-40, -6], [26, -6]].forEach(([dx, dy]) => F(x + dx, y + dy, 14, 14, 15, '#7a2f3a', 4));
+    });
+    F(462, 110, 40, 170, 34, '#3a2a22', 4); F(470, 300, 34, 34, 20, '#7a2f3a', 17);
+    // kitchen
+    F(14, 410, 272, 30, 32, '#c9ced4'); F(14, 520, 272, 30, 32, '#c9ced4'); F(80, 462, 140, 40, 32, '#b8bec6');
+    // toilets
+    F(312, 412, 120, 24, 30, '#e5e2dc'); F(446, 416, 6, 132, 40, '#d9d4cc'); F(486, 416, 6, 132, 40, '#d9d4cc');
+    // lobby: lifts, sofas, reception
+    F(530, 94, 66, 26, 62, '#bdb6aa'); F(604, 94, 66, 26, 62, '#bdb6aa');
+    F(538, 210, 40, 96, 18, '#e8e2d7', 6); F(642, 210, 40, 96, 18, '#e8e2d7', 6); F(590, 236, 40, 44, 14, '#dad3c7', 20);
+    F(552, 420, 116, 32, 34, '#6b4a33', 4); F(534, 500, 30, 30, 16, '#d0c7b8', 15); F(530, 496, 38, 38, 22, '#5f7f55', 19, 16);
+    // cafe: counter, small tables, bench
+    F(890, 98, 96, 30, 32, '#efe9df'); F(956, 128, 30, 120, 32, '#efe9df');
+    [[745, 150], [815, 150], [745, 230], [815, 230], [880, 290]].forEach(([x, y]) => { F(x - 15, y - 15, 30, 30, 24, '#c9a27a', 15); F(x - 7, y + 20, 14, 14, 15, '#2f3a33', 7); F(x - 7, y - 34, 14, 14, 15, '#2f3a33', 7); });
+    F(716, 306, 140, 24, 16, '#9c7b5c', 6);
+    // terrace: tables + umbrellas
+    for (let x = 160; x < 860; x += 86) { F(x, 24, 30, 30, 22, '#ece6dc', 15); F(x + 13, 37, 4, 4, 56, '#6b4a33'); box({ x: x - 12, y: 12, w: 54, d: 54, h: 2, z: 56, c: '#f2ece0', r: 27 }); }
+  } else {
+    wall(0, 80, 20, 80); wall(20, 80, 540, 80, 'glass'); wall(540, 80, 660, 80); wall(660, 80, 980, 80, 'glass'); wall(980, 80, 1000, 80);
+    wall(0, 80, 0, 100); wall(0, 100, 0, 380, 'glass'); wall(0, 380, 0, 560);
+    wall(1000, 80, 1000, 100); wall(1000, 100, 1000, 300, 'glass'); wall(1000, 300, 1000, 560);
+    wall(0, 560, 1000, 560);
+    wall(0, 400, 120, 400); wall(180, 400, 380, 400); wall(440, 400, 560, 400);
+    wall(300, 400, 300, 560);
+    wall(560, 80, 560, 200); wall(560, 260, 560, 460); wall(560, 520, 560, 560);
+    wall(640, 80, 640, 160); wall(640, 220, 640, 380); wall(640, 440, 640, 560);
+    wall(640, 320, 1000, 320);
+    wall(820, 320, 820, 480); wall(820, 540, 820, 560);
+    // gym: treadmills by the windows, racks, benches, mats
+    for (let x = 36; x < 520; x += 58) { F(x, 98, 30, 72, 16, '#2b2e33', 4); F(x + 4, 98, 22, 8, 42, '#1d1f23'); }
+    F(36, 340, 200, 30, 42, '#2b2e33'); F(260, 350, 170, 18, 14, '#5a5e64');
+    F(110, 226, 26, 74, 14, '#45494f', 4); F(200, 226, 26, 74, 14, '#45494f', 4);
+    flat(300, 210, 160, 96, '#4b5d4a', 4);
+    [[470, 220], [520, 220]].forEach(([x, y]) => { F(x, y, 8, 8, 72, '#6a6e74'); F(x, y + 70, 8, 8, 72, '#6a6e74'); F(x, y, 8, 78, 4, '#6a6e74', 0, 66); });
+    // yoga: mats + mirror wall
+    for (let x = 28, i = 0; x < 270; x += 52, i++) flat(x, 432, 38, 96, i % 2 ? '#c9b8a6' : '#a7b6a2', 4);
+    box({ x: 12, y: 404, w: 276, d: 4, h: 44, cls: 'glass', c: '#cfd8dc' });
+    // lockers
+    F(312, 410, 236, 18, 56, '#8a8f96'); F(312, 532, 236, 18, 56, '#8a8f96'); F(340, 466, 180, 18, 14, '#b88d62', 4);
+    // corridor lift
+    F(572, 496, 56, 44, 62, '#bdb6aa');
+    // office A: desk rows
+    [680, 780, 880].forEach(x => [118, 210].forEach(y => { F(x, y, 84, 40, 26, '#f2f0ec', 3); F(x + 12, y + 46, 20, 20, 16, '#2e2e34', 10); F(x + 52, y + 46, 20, 20, 16, '#2e2e34', 10); }));
+    F(964, 94, 26, 26, 16, '#d0c7b8', 13); F(960, 90, 34, 34, 18, '#5f7f55', 17, 16);
+    // meeting room
+    F(690, 372, 80, 150, 26, '#b88d62', 8);
+    [390, 430, 470].forEach(y => { F(664, y, 18, 18, 16, '#2e2e34', 6); F(778, y, 18, 18, 16, '#2e2e34', 6); });
+    F(688, 546, 84, 6, 40, '#1b1d22');
+    // office B (leased)
+    F(850, 360, 120, 44, 26, '#f2f0ec', 3); F(850, 450, 120, 44, 26, '#f2f0ec', 3);
+  }
+  C.photo = C.rooms.filter(r => r.photo);
+  C.photo.forEach(r => {
+    const p = el('button', 'pin off', `<i class="stem"></i><span class="dot">+</span><span class="tag">${r.name} <em>${dec(r.area)} ${T('m2')}</em></span>`);
+    p.dataset.room = r.id; p.setAttribute('aria-label', T('pin.aria', { n: r.name, a: dec(r.area) }));
+    pinsEl.append(p); r.pin = p;
+  });
+}
+const LAYOUTS = { res: { key: 'res', node: plan, rooms: ROOMS, photo: PHOTO }, f1: COM.f1, f2: COM.f2 };
+let L = LAYOUTS.res;
+buildCommercial(COM.f1); buildCommercial(COM.f2);
+const layoutFor = f => f === 1 ? 'f1' : f === 2 ? 'f2' : 'res';
+function setLayout(key) {
+  if (L.key === key) return;
+  L.node.classList.add('off'); L.photo.forEach(r => r.pin.classList.add('off'));
+  L = LAYOUTS[key];
+  L.node.classList.remove('off'); L.photo.forEach(r => r.pin.classList.remove('off'));
+  buildMini();
+}
+
 /* camera / projection */
 const cam = { rx: 58, rz: -38, wz: 1, fit: 1, vx: 0, vy: 0, px: 0, py: 0, tx: 0, ty: 0 };
 const PERSP = 3200, PIN_Z = 78;
@@ -863,7 +1053,7 @@ let intro = null, raf = 0;
 function applyCam(rx, rz, wz) {
   cam.rx = rx; cam.rz = rz; cam.wz = wz;
   iso.style.transform = `scale(${cam.fit}) rotateX(${rx}deg) rotateZ(${rz}deg)`;
-  plan.style.transform = `scaleZ(${wz})`;
+  L.node.style.transform = `scaleZ(${wz})`;
 }
 function proj(x, y, z) {
   x -= 500; y -= 280; z *= cam.wz;
@@ -874,7 +1064,7 @@ function proj(x, y, z) {
   return [cam.vx + x1 * cam.fit * k, cam.vy + y2 * cam.fit * k];
 }
 function placePins() {
-  PHOTO.forEach(r => {
+  L.photo.forEach(r => {
     const [x0, y0] = proj(r.cx, r.cy, 0), [x1, y1] = proj(r.cx, r.cy, PIN_Z);
     r.pin.style.transform = `translate(${x1.toFixed(1)}px,${y1.toFixed(1)}px)`;
     r.pin.firstChild.style.height = Math.max(0, y0 - y1).toFixed(1) + 'px';
@@ -924,22 +1114,46 @@ $('#scene-plan').addEventListener('pointermove', e => {
 let hotRoom = null;
 function setHot(id) {
   hotRoom = id;
-  ROOMS.forEach(r => { r.node.classList.toggle('hot', r.id === id && !!r.photo); if (r.pin) r.pin.classList.toggle('hot', r.id === id); });
+  L.rooms.forEach(r => { r.node.classList.toggle('hot', r.id === id && !!r.photo); if (r.pin) r.pin.classList.toggle('hot', r.id === id); });
   $('#panel').querySelectorAll('[data-room]').forEach(b => b.classList.toggle('hot', b.dataset.room === id));
 }
-plan.addEventListener('pointerover', e => { const r = e.target.closest('.room'); setHot(r ? r.dataset.room : null); });
-plan.addEventListener('pointerleave', () => setHot(null));
-plan.addEventListener('click', e => { const r = e.target.closest('.room.photo'); if (r) openRoom(r.dataset.room); });
+iso.addEventListener('pointerover', e => { const r = e.target.closest('.room'); setHot(r ? r.dataset.room : null); });
+iso.addEventListener('pointerleave', () => setHot(null));
+iso.addEventListener('click', e => { const r = e.target.closest('.room.photo'); if (r) openRoom(r.dataset.room); });
 pinsEl.addEventListener('pointerover', e => { const p = e.target.closest('.pin'); if (p) setHot(p.dataset.room); });
 pinsEl.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest('.pin')) setHot(null); });
 pinsEl.addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) openRoom(p.dataset.room); });
 
 /* panel */
+function renderPanelC() {
+  const f = curFloor, C = L, units = C.rooms.filter(r => r.unit), free = units.filter(u => u.status === 'free').length;
+  const total = Math.round(C.rooms.reduce((a, r) => a + r.area, 0));
+  $('#panel').innerHTML = `
+    <div class="p-head"><div class="eyebrow">${T('pc.eyebrow', { f })}</div>
+      <div class="floor-step"><button data-act="floorDown" ${f <= 1 ? 'disabled' : ''} aria-label="${T('p.down')}">↓</button><button data-act="floorUp" aria-label="${T('p.up')}">↑</button></div></div>
+    <h2>${tr(C.title)}</h2>
+    <span class="pill ${free ? 'free' : 'hold'}">${T('pc.freeN', { n: free })}</span>
+    <p class="lead">${tr(C.lead)}</p>
+    <div class="specs">
+      <div><b>${total} ${T('m2')}</b><span>${T('p.area')}</span></div>
+      <div><b>${units.length}</b><span>${T('pc.units')}</span></div>
+      <div><b>${C.ceil} ${T('m')}</b><span>${T('p.ceil')}</span></div>
+      <div><b class="sm">${tr(C.entry)}</b><span>${T('pc.entry')}</span></div>
+    </div>
+    <div class="price"><b>${C.rent} ₼</b><span>${T('pc.rent')}</span></div>
+    <div class="sub">${T('p.rooms')}</div>
+    <div class="rooms-list">${C.photo.map(r => `<button data-room="${r.id}">${r.name}<span>${dec(r.area)} ${T('m2')} →</span></button>`).join('')}</div>
+    <div class="sub">${T('pc.list')}</div>
+    <div class="others">${units.map(u => `<div><b>${u.unit}</b>${Math.round(u.area)} ${T('m2')}<br><small class="u-${u.status === 'free' ? 'free' : 'hold'}">${u.status === 'free' ? T('st.freeC') : T('st.leased')}</small></div>`).join('')}</div>
+    <button class="btn btn-gold" data-act="book">${T('book')}</button>
+    <p class="tiny">${T('pc.tiny')}</p>`;
+}
 function renderPanel() {
+  if (L.key !== 'res') return renderPanelC();
   const f = curFloor, us = FLOORS[f], A = us[0];
   $('#panel').innerHTML = `
     <div class="p-head"><div class="eyebrow">${T('p.eyebrow', { f })}</div>
-      <div class="floor-step"><button data-act="floorDown" ${f <= TW.from ? 'disabled' : ''} aria-label="${T('p.down')}">↓</button><button data-act="floorUp" ${f >= TW.n ? 'disabled' : ''} aria-label="${T('p.up')}">↑</button></div></div>
+      <div class="floor-step"><button data-act="floorDown" ${f <= 1 ? 'disabled' : ''} aria-label="${T('p.down')}">↓</button><button data-act="floorUp" ${f >= TW.n ? 'disabled' : ''} aria-label="${T('p.up')}">↑</button></div></div>
     <h2>${T('p.title', { f })}</h2>
     <span class="pill ${A.status}">${ST[A.status]}</span>
     <p class="lead">${T('p.lead', { t: dec(ROOMS[0].area) })}</p>
@@ -961,8 +1175,10 @@ $('#panel').addEventListener('pointerover', e => { const b = e.target.closest('[
 $('#panel').addEventListener('pointerleave', () => setHot(null));
 $('#panel').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) openRoom(b.dataset.room); });
 function stepFloor(d) {
-  const f = clamp(curFloor + d, TW.from, TW.n); if (f === curFloor) return;
-  curFloor = f; renderPanel();
+  const f = clamp(curFloor + d, 1, TW.n); if (f === curFloor) return;
+  const key = layoutFor(f), changed = key !== L.key;
+  curFloor = f; setLayout(key); renderPanel();
+  if (changed) { setHot(null); layoutPlan(); planIntro(); }
   animTo($('#panel'), [{ opacity: .3, transform: `translateY(${d > 0 ? 10 : -10}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
 }
 
@@ -970,22 +1186,25 @@ function stepFloor(d) {
 const phA = $('#phA'), phB = $('#phB');
 let front = phA, curRoom = null, roomZoomT = 'none';
 const mini = $('#mini');
-mini.innerHTML = ROOMS.map(r => `<rect class="mr${r.photo ? ' mp' : ''}" data-room="${r.id}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('') +
-  PHOTO.map(r => `<text x="${r.cx}" y="${r.cy + 14}" text-anchor="middle">${r.short}</text>`).join('');
+function buildMini() {
+  mini.innerHTML = L.rooms.map(r => `<rect class="mr${r.photo ? ' mp' : ''}" data-room="${r.id}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('') +
+    L.photo.map(r => `<text x="${r.cx}" y="${r.cy + 14}" text-anchor="middle">${r.short}</text>`).join('');
+}
+buildMini();
 mini.addEventListener('click', e => { const r = e.target.closest('.mr.mp'); if (r) switchRoom(r.dataset.room); });
 
 function fillRoom(r) {
-  $('#roomEyebrow').textContent = T('r.eyebrow', { f: curFloor, a: dec(r.area) });
+  $('#roomEyebrow').textContent = L.key === 'res' ? T('r.eyebrow', { f: curFloor, a: dec(r.area) }) : T('r.eyebrowC', { f: curFloor, t: tr(L.title), a: dec(r.area) });
   $('#roomName').textContent = r.name;
   $('#roomDesc').textContent = r.desc;
   $('#roomTags').innerHTML = r.tags.map(t => `<li>${t}</li>`).join('');
-  $('#roomCount').textContent = `${PHOTO.indexOf(r) + 1} / ${PHOTO.length}`;
+  $('#roomCount').textContent = `${L.photo.indexOf(r) + 1} / ${L.photo.length}`;
   mini.querySelectorAll('.mr').forEach(m => m.classList.toggle('cur', m.dataset.room === r.id));
 }
 function setPhoto(img, r) { img.src = `assets/${r.photo}.jpg`; img.alt = T('r.alt', { n: r.name }); }
 async function openRoom(id) {
   if (busy || scene !== 'plan') return;
-  const r = ROOMS.find(x => x.id === id); if (!r || !r.photo) return;
+  const r = L.rooms.find(x => x.id === id); if (!r || !r.photo) return;
   busy = true; curRoom = r; setHot(id);
   setPhoto(front, r); fillRoom(r);
   const ready = front.decode ? front.decode().catch(() => {}) : Promise.resolve();
@@ -1015,7 +1234,7 @@ async function closeRoom() {
   busy = false;
 }
 async function switchRoom(id) {
-  const r = ROOMS.find(x => x.id === id); if (!r || r === curRoom || busy) return;
+  const r = L.rooms.find(x => x.id === id); if (!r || r === curRoom || busy) return;
   busy = true; curRoom = r;
   const back = front === phA ? phB : phA;
   setPhoto(back, r); if (back.decode) await back.decode().catch(() => {});
@@ -1027,13 +1246,13 @@ async function switchRoom(id) {
   front.classList.remove('on'); front.getAnimations().forEach(x => x.cancel());
   front = back; busy = false;
 }
-function stepRoom(d) { const i = PHOTO.indexOf(curRoom); switchRoom(PHOTO[(i + d + PHOTO.length) % PHOTO.length].id); }
+function stepRoom(d) { const P = L.photo, i = P.indexOf(curRoom); switchRoom(P[(i + d + P.length) % P.length].id); }
 
 /* ============================ MODAL ============================ */
 const modal = $('#modal'); let lastFocus = null;
 function openModal() {
   lastFocus = document.activeElement;
-  $('#mUnit').textContent = scene === 'tower' ? T('m.unit.tower') : T('m.unit', { f: curFloor });
+  $('#mUnit').textContent = scene === 'tower' ? T('m.unit.tower') : L.key === 'res' ? T('m.unit', { f: curFloor }) : T('m.unitC', { f: curFloor, t: tr(L.title) });
   $('#mFormWrap').hidden = false; $('#mThanks').hidden = true;
   modal.hidden = false; setTimeout(() => modal.querySelector('input').focus(), 30);
 }
@@ -1058,7 +1277,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!modal.hidden) { if (e.key === 'Escape') closeModal(); return; }
   if (scene === 'tower') {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setHover(clamp((hovered || curFloor) + (e.key === 'ArrowUp' ? 1 : -1), TW.from, TW.n)); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setHover(clamp((hovered || curFloor) + (e.key === 'ArrowUp' ? 1 : -1), 1, TW.n)); }
     if (e.key === 'Enter' && hovered) openFloor(hovered);
   } else if (scene === 'plan') {
     if (e.key === 'Escape') closeFloor();
@@ -1079,7 +1298,7 @@ $('#hintText').textContent = matchMedia('(hover: none)').matches ? T('hint.touch
 
 /* boot */
 fitTowerViewBox();
-PHOTO.forEach(r => { const i = new Image(); i.src = `assets/${r.photo}.jpg`; });
+Object.values(LAYOUTS).flatMap(l => l.photo).forEach(r => { const i = new Image(); i.src = `assets/${r.photo}.jpg`; });
 requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('loading'), 60));
 })();
 </script>
